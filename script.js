@@ -23,7 +23,7 @@
 
   function createFlowers() {
     const mobile = isMobile();
-    const count = Math.min(mobile ? 260 : 510, Math.floor((width * height) / (mobile ? 1450 : 1550)));
+    const count = Math.min(mobile ? 620 : 1050, Math.floor((width * height) / (mobile ? 850 : 920)));
     flowers = [];
 
     // Несколько крошечных цветов у горизонта, основной цветочный слой — внизу.
@@ -40,7 +40,9 @@
         angle: random(0, Math.PI * 2),
         drift: random(0.2, 1.0),
         vx: 0,
-        vy: 0
+        vy: 0,
+        tint: depth > 0.62 && Math.random() < 0.24 ? ['#f4d5e8','#d8e8f4','#d9d4f2','#d6f0f0'][Math.floor(Math.random()*4)] : '#ffffff',
+        leaf: depth > 0.7 && Math.random() < 0.18
       });
     }
 
@@ -53,7 +55,9 @@
         angle: random(0, Math.PI * 2),
         drift: 0.15,
         vx: 0,
-        vy: 0
+        vy: 0,
+        tint: '#ffffff',
+        leaf: false
       });
     }
   }
@@ -71,12 +75,12 @@
     drawFrame();
   }
 
-  function drawFlower(x, y, size, alpha, rotation) {
+  function drawFlower(x, y, size, alpha, rotation, tint) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(rotation);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = tint;
 
     for (let petal = 0; petal < 5; petal += 1) {
       ctx.save();
@@ -132,7 +136,11 @@
       const size = flower.size * (1 + currentRise * flower.depth * 0.18);
 
       if (y > -30 && y < height + 30 && alpha > 0.008) {
-        drawFlower(x, y, size, alpha, flower.angle);
+        if (flower.leaf) {
+          ctx.save(); ctx.translate(x,y); ctx.rotate(flower.angle);
+          ctx.globalAlpha=alpha*0.28; ctx.fillStyle='#18302b'; ctx.beginPath();
+          ctx.ellipse(0,0,size*1.15,size*0.34,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+        } else drawFlower(x,y,size,alpha,flower.angle,flower.tint);
       }
     }
 
