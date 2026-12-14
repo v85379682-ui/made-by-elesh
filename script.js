@@ -28,17 +28,17 @@
       const spread = 0.12 + depth * 0.88;
       const x = 0.5 + random(-spread, spread);
       const groundY = 0.405 + Math.pow(depth, 1.10) * 0.52;
-      const stemLength = height * (0.008 + depth * random(0.035, 0.105));
-      const flowerSize = 0.65 + depth * random(2.3, phone ? 6.2 : 7.8);
+      const stemLength = height * (0.012 + depth * random(0.055, 0.135));
+      const flowerSize = 1.0 + depth * random(2.8, phone ? 7.5 : 9.5);
       const pastel = depth > 0.58 && Math.random() < 0.28;
       const palette = ['#f1d4e5', '#d9eaf5', '#ded9f4', '#d7eeee', '#f5e7ef'];
       meadow.push({
         x, depth, groundY, stemLength, flowerSize,
         phase: random(0, Math.PI * 2),
         speed: random(0.55, 1.15),
-        sway: random(2.8, 8.5) * (0.35 + depth),
-        lean: random(-0.48, 0.48),
-        curve: random(-0.34, 0.34),
+        sway: random(10, 27) * (0.35 + depth),
+        lean: random(-0.58, 0.58),
+        curve: random(-0.48, 0.48),
         bloomAngle: random(-0.18, 0.18),
         color: pastel ? palette[Math.floor(Math.random() * palette.length)] : '#f6f6f4',
         center: depth > 0.72 && Math.random() < 0.15 ? '#f5e2b5' : '#fff'
@@ -128,18 +128,44 @@
     ctx.restore();
   }
 
-  function drawLeaf(x, y, size, side, angle, color, alpha) {
+  function drawLeaf(x, y, size, side, angle, color, alpha, flutter) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
+
+    const length = size * (2.1 + Math.abs(flutter) * 0.3);
+    const widthLeaf = size * 0.58;
+    const gradient = ctx.createLinearGradient(0, 0, side * length, -size * 0.12);
+    gradient.addColorStop(0, '#14281e');
+    gradient.addColorStop(0.48, color);
+    gradient.addColorStop(1, '#647b50');
+
+    // Long, pointed leaf with a soft uneven silhouette.
+    ctx.fillStyle = gradient;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(side * size * 0.9, -size * 0.85, side * size * 1.75, -size * 0.22);
-    ctx.quadraticCurveTo(side * size * 0.78, size * 0.36, 0, 0);
+    ctx.bezierCurveTo(side * widthLeaf * 0.18, -size * 0.65, side * length * 0.62, -size * 0.76 + flutter, side * length, -size * 0.08);
+    ctx.bezierCurveTo(side * length * 0.72, size * 0.42, side * widthLeaf * 0.52, size * 0.33, 0, 0);
+    ctx.closePath();
     ctx.fill();
+
+    // A subtle vein makes each leaf read as a leaf rather than a flat shape.
+    ctx.strokeStyle = 'rgba(174,194,148,.38)';
+    ctx.lineWidth = Math.max(0.35, size * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(side * length * 0.48, -size * 0.18 + flutter * 0.35, side * length * 0.91, -size * 0.09);
+    ctx.stroke();
     ctx.restore();
+  }
+
+  function cubicPoint(p0, p1, p2, p3, t) {
+    const u = 1 - t;
+    return {
+      x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+      y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+    };
   }
 
   function drawPlant(plant, time, rise) {
@@ -149,83 +175,105 @@
     const scale = 0.35 + depth * 0.95;
     const stem = plant.stemLength * (0.65 + depth * 0.55);
 
-    // Each stem has its own natural lean and a soft S-curve.
-    // Wind changes the bend continuously, not just the flower head.
-    const wind = Math.sin(time * plant.speed + plant.phase) * plant.sway * scale;
-    const secondaryWind = Math.sin(time * plant.speed * 0.63 + plant.phase * 1.7) * plant.sway * 0.42;
+    // Shared soft wind plus individual gusts. The whole plant bends, not just its head.
+    const breeze = Math.sin(time * 0.72 + plant.phase * 0.18);
+    const gust = Math.sin(time * 1.85 + plant.phase * 1.3);
+    const wind = (breeze * 0.72 + gust * 0.28) * plant.sway * scale;
+
     const pointerForce = pointer.active
       ? clamp((baseX - pointer.x) / 105, -1, 1)
         * Math.max(0, 1 - Math.abs(baseY - pointer.y) / 175)
-        * (mobile() ? 15 : 25)
+        * (mobile() ? 17 : 30)
       : 0;
 
-    const naturalLean = plant.lean * stem;
+    const naturalLean = plant.lean * stem * 0.78;
     const bend = naturalLean + wind + pointerForce;
-    const curve = plant.curve * stem + secondaryWind;
+    const midCurve = plant.curve * stem + Math.sin(time * 0.9 + plant.phase) * stem * 0.10;
     const headX = baseX + bend;
-    const headY = baseY - stem + Math.abs(bend) * 0.035;
+    const headY = baseY - stem + Math.abs(bend) * 0.025;
     const size = plant.flowerSize * (0.45 + depth * 0.82);
-    const opacity = 0.18 + depth * 0.78;
-    const flutter = Math.sin(time * 1.7 + plant.phase) * (0.045 + depth * 0.095);
+    const opacity = 0.2 + depth * 0.76;
+    const flutter = Math.sin(time * 2.15 + plant.phase) * (0.06 + depth * 0.11);
 
     if (baseY < -20 || headY > height + 40) return;
 
-    const cp1X = baseX + bend * 0.08 + curve * 0.45;
-    const cp1Y = baseY - stem * 0.28;
-    const cp2X = baseX + bend * 0.92 - curve * 0.35;
-    const cp2Y = headY + stem * 0.26;
+    // Two control points in opposing directions create a living S-shaped stem.
+    const p0 = { x: baseX, y: baseY };
+    const p1 = {
+      x: baseX + naturalLean * 0.12 + midCurve + wind * 0.34,
+      y: baseY - stem * 0.26
+    };
+    const p2 = {
+      x: headX - naturalLean * 0.18 - midCurve * 0.82 - wind * 0.18,
+      y: headY + stem * 0.24
+    };
+    const p3 = { x: headX, y: headY + size * 0.16 };
 
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = depth > 0.68 ? '#3b5943' : '#30473a';
-    ctx.lineWidth = 0.45 + depth * 0.9;
+
+    const stemGradient = ctx.createLinearGradient(baseX, baseY, headX, headY);
+    stemGradient.addColorStop(0, '#14271d');
+    stemGradient.addColorStop(0.52, depth > 0.65 ? '#49634a' : '#344b3b');
+    stemGradient.addColorStop(1, '#7b8c5e');
+    ctx.strokeStyle = stemGradient;
+    ctx.lineWidth = 0.55 + depth * 0.8;
     ctx.beginPath();
-    ctx.moveTo(baseX, baseY);
-    ctx.bezierCurveTo(cp1X, cp1Y, cp2X, cp2Y, headX, headY + size * 0.16);
+    ctx.moveTo(p0.x, p0.y);
+    ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
     ctx.stroke();
 
-    // Leaves grow out from different points along the curved stem.
-    const leafTs = [0.3, 0.53, 0.74];
-    leafTs.forEach((t, index) => {
-      const smoothT = t * t * (3 - 2 * t);
-      const lx = baseX + bend * smoothT
-        + curve * Math.sin(t * Math.PI) * 0.32;
-      const ly = baseY - stem * t;
-      const side = index % 2 === 0 ? -1 : 1;
-      const leafWave = Math.sin(time * plant.speed * 1.5 + plant.phase + index) * 0.2;
-      const stemAngle = Math.atan2(bend, stem);
-      const leafAngle = side * (0.58 + leafWave) + stemAngle * 0.42;
-      const leafSize = size * (0.85 + depth * 1.1) * (index === 2 ? 0.72 : 1);
+    // Faint light edge gives the stem a little natural depth.
+    ctx.strokeStyle = 'rgba(173,193,147,.18)';
+    ctx.lineWidth = Math.max(0.3, depth * 0.55);
+    ctx.beginPath();
+    ctx.moveTo(p0.x - 0.5, p0.y);
+    ctx.bezierCurveTo(p1.x - 0.5, p1.y, p2.x - 0.5, p2.y, p3.x - 0.5, p3.y);
+    ctx.stroke();
 
+    // Leaves attach to the actual stem curve and flutter separately.
+    [0.31, 0.53, 0.74].forEach((t, index) => {
+      const point = cubicPoint(p0, p1, p2, p3, t);
+      const tx = 3*(1-t)*(1-t)*(p1.x-p0.x) + 6*(1-t)*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x);
+      const ty = 3*(1-t)*(1-t)*(p1.y-p0.y) + 6*(1-t)*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y);
+      const tangent = Math.atan2(ty, tx);
+      const side = index % 2 === 0 ? -1 : 1;
+      const leafFlutter = Math.sin(time * 2.2 + plant.phase + index * 1.9) * 0.22;
+      const leafSize = size * (1.08 + depth * 1.45) * (index === 2 ? 0.78 : 1);
       drawLeaf(
-        lx,
-        ly,
-        leafSize,
-        side,
-        leafAngle,
-        depth > 0.55 ? '#304d39' : '#263e32',
-        opacity * 0.94
+        point.x, point.y, leafSize, side,
+        tangent + side * (0.82 + leafFlutter),
+        depth > 0.55 ? '#3d5a3d' : '#2c4937',
+        opacity * 0.96, leafFlutter
       );
     });
 
-    // The bloom leans with the stem and flutters gently in the breeze.
+    // Five soft, individually varied petals; the bloom tilts with its own stem.
     ctx.save();
     ctx.translate(headX, headY);
-    ctx.rotate(plant.bloomAngle + flutter + Math.atan2(bend, stem) * 0.42);
-    ctx.globalAlpha = opacity;
-    ctx.fillStyle = plant.color;
-    for (let i = 0; i < 5; i += 1) {
+    ctx.rotate(plant.bloomAngle + flutter + Math.atan2(bend, stem) * 0.52);
+    for (let petal = 0; petal < 5; petal += 1) {
+      const petalLength = size * (0.9 + 0.08 * Math.sin(plant.phase + petal * 2.1));
+      const petalWidth = size * (0.27 + 0.035 * Math.cos(plant.phase + petal));
       ctx.save();
-      ctx.rotate(i * Math.PI * 2 / 5);
+      ctx.rotate(petal * Math.PI * 2 / 5 + 0.025 * Math.sin(time * 1.4 + plant.phase + petal));
+      const petalGradient = ctx.createLinearGradient(0, 0, 0, -petalLength);
+      petalGradient.addColorStop(0, plant.color);
+      petalGradient.addColorStop(0.7, '#ffffff');
+      petalGradient.addColorStop(1, plant.color === '#f6f6f4' ? '#dededc' : plant.color);
+      ctx.fillStyle = petalGradient;
       ctx.beginPath();
-      ctx.ellipse(0, -size * 0.69, size * 0.31, size * 0.69, 0, 0, Math.PI * 2);
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-petalWidth, -petalLength * 0.34, -petalWidth * 0.9, -petalLength * 0.86, 0, -petalLength);
+      ctx.bezierCurveTo(petalWidth * 0.95, -petalLength * 0.84, petalWidth, -petalLength * 0.32, 0, 0);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
     ctx.fillStyle = plant.center;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0.4, size * 0.18), 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.max(0.45, size * 0.19), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
     ctx.restore();
