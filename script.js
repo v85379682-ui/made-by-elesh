@@ -23,41 +23,43 @@
 
   function createFlowers() {
     const mobile = isMobile();
-    const count = Math.min(mobile ? 620 : 1050, Math.floor((width * height) / (mobile ? 850 : 920)));
+    const count = Math.min(mobile ? 900 : 1500, Math.floor((width * height) / (mobile ? 650 : 760)));
     flowers = [];
 
     // Несколько крошечных цветов у горизонта, основной цветочный слой — внизу.
     for (let i = 0; i < count; i += 1) {
-      const depth = Math.pow(Math.random(), 0.72);
-      const spread = 0.045 + depth * 0.67;
+      const depth = Math.pow(Math.random(), 0.82);
+      const spread = 0.16 + depth * 0.72;
       const x = 0.5 + random(-spread, spread);
-      const y = 0.34 + Math.pow(depth, 1.18) * 1.14 + random(-0.018, 0.018);
+      const y = 0.55 + Math.pow(depth, 1.42) * 0.72 + random(-0.012, 0.012);
       flowers.push({
         x,
         y,
         depth,
-        size: 1.1 + depth * random(2.8, mobile ? 5.5 : 7.4),
+        size: 1.0 + depth * random(3.1, mobile ? 7.2 : 9.2),
         angle: random(0, Math.PI * 2),
         drift: random(0.2, 1.0),
         vx: 0,
         vy: 0,
-        tint: depth > 0.62 && Math.random() < 0.24 ? ['#f4d5e8','#d8e8f4','#d9d4f2','#d6f0f0'][Math.floor(Math.random()*4)] : '#ffffff',
-        leaf: depth > 0.7 && Math.random() < 0.18
+        tint: depth > 0.68 && Math.random() < 0.34 ? ['#f4d5e8','#d8e8f4','#d9d4f2','#d6f0f0','#f1e3ef'][Math.floor(Math.random()*5)] : '#ffffff',
+        sparkle: false,
+        leaf: depth > 0.7 && Math.random() < 0.26
       });
     }
 
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 24; i += 1) {
       flowers.push({
         x: random(0.08, 0.92),
-        y: random(0.13, 0.31),
-        depth: 0.03,
-        size: random(0.8, 1.35),
+        y: random(0.12, 0.48),
+        depth: 0.02,
+        size: random(0.45, 0.95),
         angle: random(0, Math.PI * 2),
         drift: 0.15,
         vx: 0,
         vy: 0,
         tint: '#ffffff',
-        leaf: false
+        leaf: false,
+        sparkle: true
       });
     }
   }
@@ -136,7 +138,12 @@
       const size = flower.size * (1 + currentRise * flower.depth * 0.18);
 
       if (y > -30 && y < height + 30 && alpha > 0.008) {
-        if (flower.leaf) {
+        if (flower.sparkle) {
+          const twinkle = 0.45 + 0.35 * Math.sin(time * 2.4 + flower.angle);
+          ctx.globalAlpha = alpha * twinkle;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(x, y, flower.size, 0, Math.PI * 2); ctx.fill();
+        } else if (flower.leaf) {
           ctx.save(); ctx.translate(x,y); ctx.rotate(flower.angle);
           ctx.globalAlpha=alpha*0.28; ctx.fillStyle='#18302b'; ctx.beginPath();
           ctx.ellipse(0,0,size*1.15,size*0.34,0,0,Math.PI*2); ctx.fill(); ctx.restore();
