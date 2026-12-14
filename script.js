@@ -1,303 +1,287 @@
 (() => {
   const canvas = document.getElementById('flower-field');
   if (!canvas) return;
-
   const ctx = canvas.getContext('2d', { alpha: true });
   if (!ctx) return;
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pointer = { x: -1000, y: -1000, active: false };
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  let flowers = [];
-  let plants = [];
-  let rafId = 0;
-  let frame = 0;
-  let targetRise = 0;
-  let currentRise = 0;
-  let lastPointerDraw = 0;
+  let width = 0, height = 0, dpr = 1;
+  let meadow = [], grasses = [], sparkles = [];
+  let raf = 0, frame = 0, lastDraw = 0;
+  let targetScroll = 0, currentScroll = 0;
 
-  const isMobile = () => window.innerWidth <= 760;
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const random = (min, max) => min + Math.random() * (max - min);
+  const mobile = () => window.innerWidth <= 760;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const random = (lo, hi) => lo + Math.random() * (hi - lo);
 
-  function createFlowers() {
-    const mobile = isMobile();
-    const count = Math.min(mobile ? 900 : 1500, Math.floor((width * height) / (mobile ? 650 : 760)));
-    flowers = [];
-    plants = [];
+  function makeMeadow() {
+    meadow = [];
+    grasses = [];
+    sparkles = [];
+    const phone = mobile();
+    const count = Math.min(phone ? 920 : 1650, Math.floor(width * height / (phone ? 390 : 520)));
 
-    // Основное поле из маленьких цветков-звёздочек.
-    // Несколько крошечных цветов у горизонта, основной цветочный слой — внизу.
     for (let i = 0; i < count; i += 1) {
-      const depth = Math.pow(Math.random(), 0.82);
-      const spread = 0.16 + depth * 0.72;
-      const x = 0.5 + random(-spread, spread);
-      const y = 0.55 + Math.pow(depth, 1.42) * 0.72 + random(-0.012, 0.012);
-      flowers.push({
-        x,
-        y,
-        depth,
-        size: 1.0 + depth * random(3.1, mobile ? 7.2 : 9.2),
-        angle: random(0, Math.PI * 2),
-        drift: random(0.2, 1.0),
-        vx: 0,
-        vy: 0,
-        tint: depth > 0.68 && Math.random() < 0.34 ? ['#f4d5e8','#d8e8f4','#d9d4f2','#d6f0f0','#f1e3ef'][Math.floor(Math.random()*5)] : '#ffffff',
-        sparkle: false,
-        leaf: depth > 0.7 && Math.random() < 0.26
-      });
-    }
-
-    // Отдельные живые растения на переднем плане: стебли, листья и качающиеся бутоны.
-    const plantCount = mobile ? 280 : 520;
-    for (let i = 0; i < plantCount; i += 1) {
+      // Depth is biased toward the viewer: the foreground is a dense carpet.
       const depth = Math.pow(Math.random(), 0.72);
-      const headY = 0.54 + Math.pow(Math.random(), 0.78) * 0.44;
-      plants.push({
-        x: random(-0.04, 1.04),
-        headY,
-        depth,
-        stem: 0.045 + depth * 0.13,
-        bloom: 2.1 + depth * random(3.8, mobile ? 8.5 : 11),
+      const spread = 0.12 + depth * 0.88;
+      const x = 0.5 + random(-spread, spread);
+      const groundY = 0.425 + Math.pow(depth, 1.12) * 0.50;
+      const stemLength = height * (0.008 + depth * random(0.035, 0.105));
+      const flowerSize = 0.65 + depth * random(2.3, phone ? 6.2 : 7.8);
+      const pastel = depth > 0.58 && Math.random() < 0.28;
+      const palette = ['#f1d4e5', '#d9eaf5', '#ded9f4', '#d7eeee', '#f5e7ef'];
+      meadow.push({
+        x, depth, groundY, stemLength, flowerSize,
         phase: random(0, Math.PI * 2),
-        speed: random(0.55, 1.25),
-        sway: random(3.5, 12) * (0.35 + depth),
-        petalTint: Math.random() < 0.28
-          ? ['#f5d9e9', '#d9ebf5', '#ddd8f4', '#d9f0ef'][Math.floor(Math.random() * 4)]
-          : '#f7f7f7',
-        leafTint: Math.random() < 0.5 ? '#263d35' : '#31483c'
+        speed: random(0.55, 1.15),
+        sway: random(1.2, 5.8) * (0.3 + depth),
+        bloomAngle: random(-0.18, 0.18),
+        color: pastel ? palette[Math.floor(Math.random() * palette.length)] : '#f6f6f4',
+        center: depth > 0.72 && Math.random() < 0.15 ? '#f5e2b5' : '#fff'
       });
     }
 
-    for (let i = 0; i < 24; i += 1) {
-      flowers.push({
-        x: random(0.08, 0.92),
-        y: random(0.12, 0.48),
-        depth: 0.02,
-        size: random(0.45, 0.95),
-        angle: random(0, Math.PI * 2),
-        drift: 0.15,
-        vx: 0,
-        vy: 0,
-        tint: '#ffffff',
-        leaf: false,
-        sparkle: true
+    // Very small blooms near the horizon make the field feel endless.
+    const distant = phone ? 320 : 620;
+    for (let i = 0; i < distant; i += 1) {
+      const depth = random(0.015, 0.24);
+      meadow.push({
+        x: random(-0.1, 1.1),
+        depth,
+        groundY: random(0.40, 0.59),
+        stemLength: height * random(0.004, 0.018),
+        flowerSize: random(0.45, 1.35),
+        phase: random(0, Math.PI * 2),
+        speed: random(0.45, 1.0),
+        sway: random(0.25, 1.0),
+        bloomAngle: random(-0.2, 0.2),
+        color: '#f0f0ee',
+        center: '#fff'
       });
     }
+
+    const grassCount = phone ? 420 : 760;
+    for (let i = 0; i < grassCount; i += 1) {
+      const depth = random(0.42, 1);
+      grasses.push({
+        x: random(-0.06, 1.06),
+        y: 0.58 + depth * 0.48,
+        depth,
+        length: height * random(0.018, 0.09) * depth,
+        angle: random(-0.6, 0.6),
+        phase: random(0, Math.PI * 2),
+        speed: random(0.45, 1.0),
+        color: Math.random() < 0.5 ? '#263b31' : '#304438'
+      });
+    }
+
+    for (let i = 0; i < 34; i += 1) {
+      sparkles.push({
+        x: random(0.015, 0.985),
+        y: random(0.12, 0.43),
+        radius: random(0.35, 1.0),
+        phase: random(0, Math.PI * 2)
+      });
+    }
+
+    meadow.sort((a, b) => a.depth - b.depth);
+    grasses.sort((a, b) => a.depth - b.depth);
   }
 
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.2 : 1.55);
+    dpr = Math.min(window.devicePixelRatio || 1, mobile() ? 1.15 : 1.4);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    createFlowers();
-    drawFrame();
+    makeMeadow();
+    render();
   }
 
-  function drawFlower(x, y, size, alpha, rotation, tint) {
+  function drawPetalFlower(x, y, size, color, center, angle, alpha) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(rotation);
+    ctx.rotate(angle);
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = tint;
-
-    for (let petal = 0; petal < 5; petal += 1) {
+    ctx.fillStyle = color;
+    for (let i = 0; i < 5; i += 1) {
       ctx.save();
-      ctx.rotate((petal * Math.PI * 2) / 5);
+      ctx.rotate(i * Math.PI * 2 / 5);
       ctx.beginPath();
-      ctx.ellipse(0, -size * 0.72, size * 0.34, size * 0.68, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -size * 0.67, size * 0.32, size * 0.72, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
-
+    ctx.fillStyle = center;
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.23, 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.max(0.35, size * 0.19), 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
-  function drawPlant(plant, time, riseOffset) {
+  function drawLeaf(x, y, size, side, angle, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(side * size * 0.9, -size * 0.85, side * size * 1.75, -size * 0.22);
+    ctx.quadraticCurveTo(side * size * 0.78, size * 0.36, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPlant(plant, time, rise) {
     const depth = plant.depth;
-    const headX = plant.x * width;
-    const headY = plant.headY * height - riseOffset;
-    const sway = Math.sin(time * plant.speed + plant.phase) * plant.sway;
-    const stemLength = plant.stem * height;
-    const baseX = headX - sway * 0.24;
-    const baseY = headY + stemLength;
-    const midX = (baseX + headX) * 0.5 + sway * 0.32;
-    const midY = (baseY + headY) * 0.5;
-    const alpha = 0.34 + depth * 0.60;
-    const bloom = plant.bloom;
-    const flutter = Math.sin(time * 1.8 + plant.phase) * (0.05 + depth * 0.08);
+    const baseX = plant.x * width;
+    const baseY = plant.groundY * height - rise;
+    const scale = 0.35 + depth * 0.95;
+    const stem = plant.stemLength * (0.65 + depth * 0.55);
+    const headBaseY = baseY - stem;
+    const wind = Math.sin(time * plant.speed + plant.phase) * plant.sway * scale;
+    const pushX = pointer.active
+      ? clamp((baseX - pointer.x) / 90, -1, 1) * Math.max(0, 1 - Math.abs(baseY - pointer.y) / 145) * (mobile() ? 13 : 22)
+      : 0;
+    const bend = wind + pushX;
+    const headX = baseX + bend;
+    const headY = headBaseY + Math.abs(bend) * 0.08;
+    const midX = baseX + bend * 0.38;
+    const midY = baseY - stem * 0.52;
+    const size = plant.flowerSize * (0.45 + depth * 0.82);
+    const opacity = 0.18 + depth * 0.78;
+    const flutter = Math.sin(time * 1.7 + plant.phase) * (0.025 + depth * 0.07);
+
+    if (baseY < -20 || headY > height + 40) return;
 
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = opacity;
     ctx.lineCap = 'round';
-
-    // Тонкий изогнутый стебель.
-    ctx.strokeStyle = depth > 0.65 ? '#344c3c' : '#26392f';
-    ctx.lineWidth = 0.7 + depth * 1.35;
+    ctx.strokeStyle = depth > 0.68 ? '#3b5943' : '#30473a';
+    ctx.lineWidth = 0.45 + depth * 0.9;
     ctx.beginPath();
     ctx.moveTo(baseX, baseY);
-    ctx.quadraticCurveTo(midX, midY, headX + sway, headY + bloom * 0.22);
+    ctx.quadraticCurveTo(midX, midY, headX, headY + size * 0.2);
     ctx.stroke();
 
-    // Листья по обе стороны стебля.
-    for (let leafIndex = 0; leafIndex < 3; leafIndex += 1) {
-      const t = [0.28, 0.53, 0.76][leafIndex];
-      const lx = baseX + (headX - baseX) * t + sway * 0.22;
-      const ly = baseY + (headY - baseY) * t;
-      const side = leafIndex % 2 === 0 ? -1 : 1;
-      ctx.save();
-      ctx.translate(lx, ly);
-      ctx.rotate(side * (0.48 + flutter));
-      ctx.fillStyle = plant.leafTint;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(side * bloom * 2.5, -bloom * 1.55, side * bloom * 4.0, -bloom * 0.15);
-      ctx.quadraticCurveTo(side * bloom * 1.8, bloom * 1.0, 0, 0);
-      ctx.fill();
-      ctx.restore();
-    }
+    const leafSize = size * (0.85 + depth * 0.85);
+    const leafYs = [0.34, 0.58, 0.76];
+    leafYs.forEach((t, index) => {
+      const lx = baseX + bend * t * 0.45;
+      const ly = baseY - stem * t;
+      const side = index % 2 === 0 ? -1 : 1;
+      const leafWave = Math.sin(time * plant.speed * 1.5 + plant.phase + index) * 0.12;
+      drawLeaf(lx, ly, leafSize * (index === 2 ? 0.7 : 1), side, side * (0.6 + leafWave), depth > 0.55 ? '#304d39' : '#263e32', opacity * 0.92);
+    });
 
-    // Пять отдельных лепестков слегка меняют угол на ветру.
-    ctx.translate(headX + sway, headY);
-    ctx.rotate(flutter);
-    ctx.fillStyle = plant.petalTint;
-    for (let petal = 0; petal < 5; petal += 1) {
+    ctx.save();
+    ctx.translate(headX, headY);
+    ctx.rotate(plant.bloomAngle + flutter + bend * 0.012);
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = plant.color;
+    for (let i = 0; i < 5; i += 1) {
       ctx.save();
-      ctx.rotate((petal * Math.PI * 2) / 5);
+      ctx.rotate(i * Math.PI * 2 / 5);
       ctx.beginPath();
-      ctx.ellipse(0, -bloom * 0.72, bloom * 0.34, bloom * 0.72, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -size * 0.69, size * 0.31, size * 0.69, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = plant.center;
     ctx.beginPath();
-    ctx.arc(0, 0, bloom * 0.2, 0, Math.PI * 2);
+    ctx.arc(0, 0, Math.max(0.4, size * 0.18), 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
     ctx.restore();
   }
 
-  function drawFrame() {
+  function drawGrass(grass, time, rise) {
+    const baseX = grass.x * width;
+    const baseY = grass.y * height - rise;
+    const length = grass.length;
+    const sway = Math.sin(time * grass.speed + grass.phase) * (3 + grass.depth * 9);
+    ctx.save();
+    ctx.globalAlpha = 0.18 + grass.depth * 0.44;
+    ctx.strokeStyle = grass.color;
+    ctx.lineWidth = 0.45 + grass.depth * 0.7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.quadraticCurveTo(baseX + grass.angle * length * 0.35, baseY - length * 0.6, baseX + sway, baseY - length);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function render() {
     ctx.clearRect(0, 0, width, height);
-    const time = frame * 0.006;
-    const mobile = isMobile();
+    const time = frame / 60;
+    const rise = currentScroll * height * 0.95;
 
-    for (const flower of flowers) {
-      const perspective = 0.45 + flower.depth * 0.55;
-      let x = flower.x * width + Math.sin(time * flower.drift + flower.angle) * 1.35 * perspective;
-      const baseY = flower.y * height;
-      const rise = currentRise * height * (0.78 + flower.depth * 0.25);
-      let y = baseY - rise;
-
-      const dx = x - pointer.x;
-      const dy = y - pointer.y;
-      const distance = Math.hypot(dx, dy);
-      const radius = mobile ? 86 : 128;
-
-      if (pointer.active && distance < radius) {
-        const force = (1 - distance / radius) * (mobile ? 27 : 42);
-        const safeDistance = distance || 1;
-        flower.vx += (dx / safeDistance) * force * 0.035;
-        flower.vy += (dy / safeDistance) * force * 0.035;
-      }
-
-      flower.vx = clamp(flower.vx, -7, 7);
-      flower.vy = clamp(flower.vy, -7, 7);
-      x += flower.vx;
-      y += flower.vy;
-      flower.vx *= 0.9;
-      flower.vy *= 0.9;
-
-      const horizon = height * 0.39;
-      const nearFade = clamp((y - height * 0.12) / (horizon - height * 0.12), 0, 1);
-      const depthFade = clamp((y - horizon) / (height * 0.5), 0, 1);
-      const scrollFade = 1 - clamp((currentRise - 0.7) / 0.3, 0, 1);
-      const alpha = Math.min(0.96, nearFade * (0.34 + depthFade * 0.66) * (0.42 + flower.depth * 0.58)) * scrollFade;
-      const size = flower.size * (1 + currentRise * flower.depth * 0.18);
-
-      if (y > -30 && y < height + 30 && alpha > 0.008) {
-        if (flower.sparkle) {
-          const twinkle = 0.45 + 0.35 * Math.sin(time * 2.4 + flower.angle);
-          ctx.globalAlpha = alpha * twinkle;
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(x, y, flower.size, 0, Math.PI * 2); ctx.fill();
-        } else if (flower.leaf) {
-          ctx.save(); ctx.translate(x,y); ctx.rotate(flower.angle);
-          ctx.globalAlpha=alpha*0.28; ctx.fillStyle='#18302b'; ctx.beginPath();
-          ctx.ellipse(0,0,size*1.15,size*0.34,0,0,Math.PI*2); ctx.fill(); ctx.restore();
-        } else drawFlower(x,y,size,alpha,flower.angle,flower.tint);
-      }
+    for (const sparkle of sparkles) {
+      const pulse = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(time * 1.6 + sparkle.phase));
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(sparkle.x * width, sparkle.y * height - rise * 0.15, sparkle.radius, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // Передний слой настоящих цветков со стебельками и листьями.
-    for (const plant of plants) {
-      const plantY = plant.headY * height - currentRise * height * (0.78 + plant.depth * 0.25);
-      if (plantY > -40 && plantY < height + 60) drawPlant(plant, time, currentRise * height * (0.78 + plant.depth * 0.25));
-    }
+    for (const grass of grasses) drawGrass(grass, time, rise);
+    for (const plant of meadow) drawPlant(plant, time, rise);
 
+    ctx.globalAlpha = 1;
     frame += 1;
   }
 
   function updateScroll() {
     const hero = document.querySelector('.hero');
-    const heroHeight = hero ? hero.offsetHeight : window.innerHeight;
-    targetRise = clamp(window.scrollY / (heroHeight * 0.9), 0, 1);
-    if (reduceMotion) {
-      currentRise = targetRise;
-      drawFrame();
+    const heroHeight = hero ? hero.offsetHeight : height;
+    targetScroll = clamp(window.scrollY / Math.max(1, heroHeight * 0.95), 0, 1);
+    if (reducedMotion) {
+      currentScroll = targetScroll;
+      render();
     }
   }
 
-  function animate() {
-    if (document.hidden || reduceMotion) {
-      rafId = 0;
+  function animate(timestamp) {
+    if (document.hidden || reducedMotion) {
+      raf = 0;
       return;
     }
-    currentRise += (targetRise - currentRise) * 0.065;
-    if (Math.abs(targetRise - currentRise) < 0.0004) currentRise = targetRise;
-    drawFrame();
-    rafId = window.requestAnimationFrame(animate);
-  }
-
-  function startAnimation() {
-    if (!reduceMotion && !document.hidden && !rafId) {
-      rafId = window.requestAnimationFrame(animate);
+    if (timestamp - lastDraw >= 1000 / 30) {
+      currentScroll += (targetScroll - currentScroll) * 0.065;
+      if (Math.abs(targetScroll - currentScroll) < 0.0005) currentScroll = targetScroll;
+      render();
+      lastDraw = timestamp;
     }
+    raf = requestAnimationFrame(animate);
   }
 
-  function stopAnimation() {
-    if (rafId) {
-      window.cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
+  function start() {
+    if (!reducedMotion && !document.hidden && !raf) raf = requestAnimationFrame(animate);
   }
 
-  function updatePointer(event) {
+  function stop() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  }
+
+  function movePointer(event) {
     const rect = canvas.getBoundingClientRect();
     pointer.x = event.clientX - rect.left;
     pointer.y = event.clientY - rect.top;
     pointer.active = true;
-
-    if (reduceMotion) {
-      const now = performance.now();
-      if (now - lastPointerDraw > 30) {
-        drawFrame();
-        lastPointerDraw = now;
-      }
-    }
+    if (reducedMotion) render();
   }
 
-  window.addEventListener('pointermove', updatePointer, { passive: true });
-  window.addEventListener('pointerdown', updatePointer, { passive: true });
+  window.addEventListener('pointermove', movePointer, { passive: true });
+  window.addEventListener('pointerdown', movePointer, { passive: true });
   window.addEventListener('pointerup', (event) => {
     if (event.pointerType !== 'mouse') pointer.active = false;
   }, { passive: true });
@@ -305,44 +289,17 @@
   window.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
   window.addEventListener('scroll', updateScroll, { passive: true });
   window.addEventListener('resize', resize, { passive: true });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopAnimation();
-    else startAnimation();
-  });
+  document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
 
   resize();
   updateScroll();
-  startAnimation();
+  start();
 
-  const toggle = document.querySelector('.menu-toggle');
-  const nav = document.querySelector('.nav');
-
-  if (toggle && nav) {
-    toggle.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
-    });
-
-    nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.setAttribute('aria-label', 'Открыть меню');
-      });
-    });
-  }
-
-  const anchorLinks = document.querySelectorAll('a[href^="#"]');
-  anchorLinks.forEach((link) => {
+  // Anchor controls always stay usable; no hidden mobile-only navigation state.
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', () => {
-      if (nav && nav.classList.contains('open')) {
-        nav.classList.remove('open');
-        if (toggle) {
-          toggle.setAttribute('aria-expanded', 'false');
-          toggle.setAttribute('aria-label', 'Открыть меню');
-        }
-      }
+      const target = document.getElementById(link.getAttribute('href').slice(1));
+      if (target) target.setAttribute('data-navigation-target', 'true');
     });
   });
 })();
