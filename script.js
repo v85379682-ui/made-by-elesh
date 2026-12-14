@@ -11,6 +11,7 @@
   let height = 0;
   let dpr = 1;
   let flowers = [];
+  let plants = [];
   let rafId = 0;
   let frame = 0;
   let targetRise = 0;
@@ -25,7 +26,9 @@
     const mobile = isMobile();
     const count = Math.min(mobile ? 900 : 1500, Math.floor((width * height) / (mobile ? 650 : 760)));
     flowers = [];
+    plants = [];
 
+    // Основное поле из маленьких цветков-звёздочек.
     // Несколько крошечных цветов у горизонта, основной цветочный слой — внизу.
     for (let i = 0; i < count; i += 1) {
       const depth = Math.pow(Math.random(), 0.82);
@@ -44,6 +47,27 @@
         tint: depth > 0.68 && Math.random() < 0.34 ? ['#f4d5e8','#d8e8f4','#d9d4f2','#d6f0f0','#f1e3ef'][Math.floor(Math.random()*5)] : '#ffffff',
         sparkle: false,
         leaf: depth > 0.7 && Math.random() < 0.26
+      });
+    }
+
+    // Отдельные живые растения на переднем плане: стебли, листья и качающиеся бутоны.
+    const plantCount = mobile ? 115 : 190;
+    for (let i = 0; i < plantCount; i += 1) {
+      const depth = Math.pow(Math.random(), 0.72);
+      const headY = random(0.56, 0.96);
+      plants.push({
+        x: random(-0.04, 1.04),
+        headY,
+        depth,
+        stem: (0.025 + depth * 0.105) * (height / 800),
+        bloom: 2.2 + depth * random(3.4, mobile ? 7.5 : 9.5),
+        phase: random(0, Math.PI * 2),
+        speed: random(0.55, 1.25),
+        sway: random(2.5, 9) * (0.35 + depth),
+        petalTint: Math.random() < 0.28
+          ? ['#f5d9e9', '#d9ebf5', '#ddd8f4', '#d9f0ef'][Math.floor(Math.random() * 4)]
+          : '#f7f7f7',
+        leafTint: Math.random() < 0.5 ? '#263d35' : '#31483c'
       });
     }
 
@@ -99,6 +123,69 @@
     ctx.restore();
   }
 
+  function drawPlant(plant, time) {
+    const depth = plant.depth;
+    const headX = plant.x * width;
+    const headY = plant.headY * height;
+    const sway = Math.sin(time * plant.speed + plant.phase) * plant.sway;
+    const stemLength = plant.stem * height;
+    const baseX = headX - sway * 0.24;
+    const baseY = headY + stemLength;
+    const midX = (baseX + headX) * 0.5 + sway * 0.32;
+    const midY = (baseY + headY) * 0.5;
+    const alpha = 0.22 + depth * 0.62;
+    const bloom = plant.bloom;
+    const flutter = Math.sin(time * 1.8 + plant.phase) * (0.05 + depth * 0.08);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.lineCap = 'round';
+
+    // Тонкий изогнутый стебель.
+    ctx.strokeStyle = depth > 0.65 ? '#344c3c' : '#26392f';
+    ctx.lineWidth = 0.55 + depth * 1.15;
+    ctx.beginPath();
+    ctx.moveTo(baseX, baseY);
+    ctx.quadraticCurveTo(midX, midY, headX + sway, headY + bloom * 0.22);
+    ctx.stroke();
+
+    // Листья по обе стороны стебля.
+    for (let leafIndex = 0; leafIndex < 2; leafIndex += 1) {
+      const t = leafIndex === 0 ? 0.38 : 0.69;
+      const lx = baseX + (headX - baseX) * t + sway * 0.22;
+      const ly = baseY + (headY - baseY) * t;
+      const side = leafIndex === 0 ? -1 : 1;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(side * (0.48 + flutter));
+      ctx.fillStyle = plant.leafTint;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(side * bloom * 1.9, -bloom * 1.2, side * bloom * 3.2, -bloom * 0.15);
+      ctx.quadraticCurveTo(side * bloom * 1.45, bloom * 0.8, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Пять отдельных лепестков слегка меняют угол на ветру.
+    ctx.translate(headX + sway, headY);
+    ctx.rotate(flutter);
+    ctx.fillStyle = plant.petalTint;
+    for (let petal = 0; petal < 5; petal += 1) {
+      ctx.save();
+      ctx.rotate((petal * Math.PI * 2) / 5);
+      ctx.beginPath();
+      ctx.ellipse(0, -bloom * 0.72, bloom * 0.34, bloom * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(0, 0, bloom * 0.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
     const time = frame * 0.006;
@@ -149,6 +236,12 @@
           ctx.ellipse(0,0,size*1.15,size*0.34,0,0,Math.PI*2); ctx.fill(); ctx.restore();
         } else drawFlower(x,y,size,alpha,flower.angle,flower.tint);
       }
+    }
+
+    // Передний слой настоящих цветков со стебельками и листьями.
+    for (const plant of plants) {
+      const plantY = plant.headY * height - currentRise * height * (0.78 + plant.depth * 0.25);
+      if (plantY > -40 && plantY < height + 60) drawPlant(plant, time);
     }
 
     frame += 1;
