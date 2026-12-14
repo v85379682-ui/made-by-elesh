@@ -6,40 +6,52 @@
   if (!ctx) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pointer = { x: -1000, y: -1000, active: false };
   let width = 0;
   let height = 0;
   let dpr = 1;
   let flowers = [];
-  let frame = 0;
   let rafId = 0;
-  let targetScroll = 0;
-  let easedScroll = 0;
-  const pointer = { x: -1000, y: -1000, active: false };
+  let frame = 0;
+  let targetRise = 0;
+  let currentRise = 0;
+  let lastPointerDraw = 0;
 
-  const isMobile = () => window.innerWidth < 700;
-  const random = (min, max) => min + Math.random() * (max - min);
+  const isMobile = () => window.innerWidth <= 760;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const random = (min, max) => min + Math.random() * (max - min);
 
   function createFlowers() {
     const mobile = isMobile();
-    const maxFlowers = mobile ? 105 : 210;
-    const areaFactor = mobile ? 5900 : 6000;
-    const amount = Math.min(maxFlowers, Math.floor((width * height) / areaFactor));
-
+    const count = Math.min(mobile ? 260 : 510, Math.floor((width * height) / (mobile ? 1450 : 1550)));
     flowers = [];
-    for (let i = 0; i < amount; i += 1) {
-      // Дальние цветки собираются ближе к горизонту, ближние расходятся к краям.
-      const depth = Math.pow(Math.random(), 0.82);
-      const spread = 0.075 + depth * 0.59;
-      const x = 0.5 + random(-spread, spread);
-      const y = 0.36 + Math.pow(depth, 1.22) * 1.12 + random(-0.025, 0.025);
 
+    // Несколько крошечных цветов у горизонта, основной цветочный слой — внизу.
+    for (let i = 0; i < count; i += 1) {
+      const depth = Math.pow(Math.random(), 0.72);
+      const spread = 0.045 + depth * 0.67;
+      const x = 0.5 + random(-spread, spread);
+      const y = 0.34 + Math.pow(depth, 1.18) * 1.14 + random(-0.018, 0.018);
       flowers.push({
         x,
         y,
         depth,
-        size: random(1.1, 1.55) + depth * random(1.9, 3.3),
-        phase: random(0, Math.PI * 2),
+        size: 1.1 + depth * random(2.8, mobile ? 5.5 : 7.4),
+        angle: random(0, Math.PI * 2),
+        drift: random(0.2, 1.0),
+        vx: 0,
+        vy: 0
+      });
+    }
+
+    for (let i = 0; i < 5; i += 1) {
+      flowers.push({
+        x: random(0.08, 0.92),
+        y: random(0.13, 0.31),
+        depth: 0.03,
+        size: random(0.8, 1.35),
+        angle: random(0, Math.PI * 2),
+        drift: 0.15,
         vx: 0,
         vy: 0
       });
@@ -49,14 +61,12 @@
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.15 : 1.5);
-
+    dpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.2 : 1.55);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     canvas.style.width = width + 'px';
     canvas.style.height = height + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
     createFlowers();
     drawFrame();
   }
@@ -72,54 +82,57 @@
       ctx.save();
       ctx.rotate((petal * Math.PI * 2) / 5);
       ctx.beginPath();
-      ctx.ellipse(0, -size * 0.82, size * 0.36, size * 0.72, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -size * 0.72, size * 0.34, size * 0.68, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
 
     ctx.beginPath();
-    ctx.arc(0, 0, size * 0.25, 0, Math.PI * 2);
+    ctx.arc(0, 0, size * 0.23, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   function drawFrame() {
     ctx.clearRect(0, 0, width, height);
-
+    const time = frame * 0.006;
     const mobile = isMobile();
-    const range = mobile ? 78 : 122;
-    const rise = easedScroll * height * 1.2;
-    const time = frame * 0.008;
 
     for (const flower of flowers) {
-      const perspective = 0.3 + flower.depth * 0.7;
-      let x = flower.x * width + Math.sin(time + flower.phase) * 2.1 * perspective;
-      // Не зацикливаем координату: цветки действительно уходят вверх при прокрутке.
-      let y = flower.y * height - rise * (0.28 + flower.depth * 0.72);
+      const perspective = 0.45 + flower.depth * 0.55;
+      let x = flower.x * width + Math.sin(time * flower.drift + flower.angle) * 1.35 * perspective;
+      const baseY = flower.y * height;
+      const rise = currentRise * height * (0.78 + flower.depth * 0.25);
+      let y = baseY - rise;
 
       const dx = x - pointer.x;
       const dy = y - pointer.y;
       const distance = Math.hypot(dx, dy);
+      const radius = mobile ? 86 : 128;
 
-      if (pointer.active && distance < range) {
-        const strength = (1 - distance / range) * (mobile ? 24 : 38);
+      if (pointer.active && distance < radius) {
+        const force = (1 - distance / radius) * (mobile ? 27 : 42);
         const safeDistance = distance || 1;
-        flower.vx += (dx / safeDistance) * strength * 0.045;
-        flower.vy += (dy / safeDistance) * strength * 0.045;
+        flower.vx += (dx / safeDistance) * force * 0.035;
+        flower.vy += (dy / safeDistance) * force * 0.035;
       }
 
+      flower.vx = clamp(flower.vx, -7, 7);
+      flower.vy = clamp(flower.vy, -7, 7);
       x += flower.vx;
       y += flower.vy;
       flower.vx *= 0.9;
       flower.vy *= 0.9;
 
       const horizon = height * 0.39;
-      const horizonFade = clamp((y - height * 0.13) / (horizon - height * 0.13), 0, 1);
-      const depthFade = clamp((y - horizon) / (height * 0.46), 0, 1);
-      const alpha = Math.min(0.94, horizonFade * (0.22 + depthFade * 0.78) * (0.55 + flower.depth * 0.45));
+      const nearFade = clamp((y - height * 0.12) / (horizon - height * 0.12), 0, 1);
+      const depthFade = clamp((y - horizon) / (height * 0.5), 0, 1);
+      const scrollFade = 1 - clamp((currentRise - 0.7) / 0.3, 0, 1);
+      const alpha = Math.min(0.96, nearFade * (0.34 + depthFade * 0.66) * (0.42 + flower.depth * 0.58)) * scrollFade;
+      const size = flower.size * (1 + currentRise * flower.depth * 0.18);
 
-      if (y > -24 && y < height + 24 && alpha > 0.012) {
-        drawFlower(x, y, flower.size, alpha, flower.phase * 0.08);
+      if (y > -30 && y < height + 30 && alpha > 0.008) {
+        drawFlower(x, y, size, alpha, flower.angle);
       }
     }
 
@@ -127,11 +140,11 @@
   }
 
   function updateScroll() {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    targetScroll = clamp(window.scrollY / (maxScroll * 0.72), 0, 1);
-
+    const hero = document.querySelector('.hero');
+    const heroHeight = hero ? hero.offsetHeight : window.innerHeight;
+    targetRise = clamp(window.scrollY / (heroHeight * 0.9), 0, 1);
     if (reduceMotion) {
-      easedScroll = targetScroll;
+      currentRise = targetRise;
       drawFrame();
     }
   }
@@ -141,10 +154,8 @@
       rafId = 0;
       return;
     }
-
-    easedScroll += (targetScroll - easedScroll) * 0.075;
-    if (Math.abs(targetScroll - easedScroll) < 0.0005) easedScroll = targetScroll;
-
+    currentRise += (targetRise - currentRise) * 0.065;
+    if (Math.abs(targetRise - currentRise) < 0.0004) currentRise = targetRise;
     drawFrame();
     rafId = window.requestAnimationFrame(animate);
   }
@@ -167,6 +178,14 @@
     pointer.x = event.clientX - rect.left;
     pointer.y = event.clientY - rect.top;
     pointer.active = true;
+
+    if (reduceMotion) {
+      const now = performance.now();
+      if (now - lastPointerDraw > 30) {
+        drawFrame();
+        lastPointerDraw = now;
+      }
+    }
   }
 
   window.addEventListener('pointermove', updatePointer, { passive: true });
@@ -174,12 +193,8 @@
   window.addEventListener('pointerup', (event) => {
     if (event.pointerType !== 'mouse') pointer.active = false;
   }, { passive: true });
-  window.addEventListener('pointercancel', () => {
-    pointer.active = false;
-  }, { passive: true });
-  window.addEventListener('pointerleave', () => {
-    pointer.active = false;
-  }, { passive: true });
+  window.addEventListener('pointercancel', () => { pointer.active = false; }, { passive: true });
+  window.addEventListener('pointerleave', () => { pointer.active = false; }, { passive: true });
   window.addEventListener('scroll', updateScroll, { passive: true });
   window.addEventListener('resize', resize, { passive: true });
   document.addEventListener('visibilitychange', () => {
@@ -209,4 +224,17 @@
       });
     });
   }
+
+  const anchorLinks = document.querySelectorAll('a[href^="#"]');
+  anchorLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      if (nav && nav.classList.contains('open')) {
+        nav.classList.remove('open');
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Открыть меню');
+        }
+      }
+    });
+  });
 })();
