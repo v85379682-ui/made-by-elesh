@@ -51,19 +51,19 @@
     }
 
     // Отдельные живые растения на переднем плане: стебли, листья и качающиеся бутоны.
-    const plantCount = mobile ? 115 : 190;
+    const plantCount = mobile ? 280 : 520;
     for (let i = 0; i < plantCount; i += 1) {
       const depth = Math.pow(Math.random(), 0.72);
-      const headY = random(0.56, 0.96);
+      const headY = 0.54 + Math.pow(Math.random(), 0.78) * 0.44;
       plants.push({
         x: random(-0.04, 1.04),
         headY,
         depth,
-        stem: 0.025 + depth * 0.105,
-        bloom: 2.2 + depth * random(3.4, mobile ? 7.5 : 9.5),
+        stem: 0.045 + depth * 0.13,
+        bloom: 2.1 + depth * random(3.8, mobile ? 8.5 : 11),
         phase: random(0, Math.PI * 2),
         speed: random(0.55, 1.25),
-        sway: random(2.5, 9) * (0.35 + depth),
+        sway: random(3.5, 12) * (0.35 + depth),
         petalTint: Math.random() < 0.28
           ? ['#f5d9e9', '#d9ebf5', '#ddd8f4', '#d9f0ef'][Math.floor(Math.random() * 4)]
           : '#f7f7f7',
@@ -133,7 +133,7 @@
     const baseY = headY + stemLength;
     const midX = (baseX + headX) * 0.5 + sway * 0.32;
     const midY = (baseY + headY) * 0.5;
-    const alpha = 0.22 + depth * 0.62;
+    const alpha = 0.34 + depth * 0.60;
     const bloom = plant.bloom;
     const flutter = Math.sin(time * 1.8 + plant.phase) * (0.05 + depth * 0.08);
 
@@ -143,26 +143,26 @@
 
     // Тонкий изогнутый стебель.
     ctx.strokeStyle = depth > 0.65 ? '#344c3c' : '#26392f';
-    ctx.lineWidth = 0.55 + depth * 1.15;
+    ctx.lineWidth = 0.7 + depth * 1.35;
     ctx.beginPath();
     ctx.moveTo(baseX, baseY);
     ctx.quadraticCurveTo(midX, midY, headX + sway, headY + bloom * 0.22);
     ctx.stroke();
 
     // Листья по обе стороны стебля.
-    for (let leafIndex = 0; leafIndex < 2; leafIndex += 1) {
-      const t = leafIndex === 0 ? 0.38 : 0.69;
+    for (let leafIndex = 0; leafIndex < 3; leafIndex += 1) {
+      const t = [0.28, 0.53, 0.76][leafIndex];
       const lx = baseX + (headX - baseX) * t + sway * 0.22;
       const ly = baseY + (headY - baseY) * t;
-      const side = leafIndex === 0 ? -1 : 1;
+      const side = leafIndex % 2 === 0 ? -1 : 1;
       ctx.save();
       ctx.translate(lx, ly);
       ctx.rotate(side * (0.48 + flutter));
       ctx.fillStyle = plant.leafTint;
       ctx.beginPath();
       ctx.moveTo(0, 0);
-      ctx.quadraticCurveTo(side * bloom * 1.9, -bloom * 1.2, side * bloom * 3.2, -bloom * 0.15);
-      ctx.quadraticCurveTo(side * bloom * 1.45, bloom * 0.8, 0, 0);
+      ctx.quadraticCurveTo(side * bloom * 2.5, -bloom * 1.55, side * bloom * 4.0, -bloom * 0.15);
+      ctx.quadraticCurveTo(side * bloom * 1.8, bloom * 1.0, 0, 0);
       ctx.fill();
       ctx.restore();
     }
