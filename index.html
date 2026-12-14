@@ -4,67 +4,131 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050505">
-  <meta name="description" content="MADE BY ELESH — сайты с выразительным визуалом, созданные вместе с ИИ.">
-  <title>MADE BY ELESH — сайты из идеи</title>
+  <meta name="description" content="MADE BY ELESH — сайты, которые вырастают из идеи, а не из шаблона.">
+  <title>made by elesh — сайты из идеи</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="scene" aria-hidden="true"><canvas id="flower-field"></canvas><div class="scene-vignette"></div></div>
+  <div class="scene" aria-hidden="true">
+    <canvas id="flower-field"></canvas>
+    <div class="scene-vignette"></div>
+  </div>
+
   <header class="header">
-    <a class="brand" href="#top" aria-label="MADE BY ELESH — наверх">made by elesh<span>®</span></a>
-    <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false"><i></i><i></i></button>
-    <nav class="nav" aria-label="Основная навигация">
-      <a href="#works">Работы</a><a href="#pricing">Цены</a><a href="#process">Как работаю</a><a class="nav-contact" href="#contact">Написать <span>↗</span></a>
+    <a class="brand" href="#top" aria-label="made by elesh — наверх">made by elesh<span>®</span></a>
+    <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+      <i></i><i></i>
+    </button>
+    <nav class="nav" id="main-nav" aria-label="Основная навигация">
+      <a class="nav-link" href="#works">Работы</a>
+      <a class="nav-link" href="#pricing">Цены</a>
+      <a class="nav-link" href="#process">Как работаю</a>
+      <a class="nav-contact" href="#contact">Написать <span>↗</span></a>
     </nav>
   </header>
+
   <main id="top">
-    <section class="hero section-shell">
+    <section class="hero section-shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot"></span> ДИЗАЙН И РАЗРАБОТКА САЙТОВ</p>
-        <h1>Сайт, который<br><span>запоминается.</span></h1>
-        <p class="hero-lead">Визуал, который я создаю вместе с ИИ.<br>Вырастает из идеи, а не из шаблона.</p>
-        <div class="hero-actions"><a class="button button-light" href="#works">Посмотреть проекты <span>↘</span></a><a class="button button-ghost" href="#contact">Обсудить идею <span>↗</span></a></div>
+        <p class="eyebrow hero-kicker"><span class="live-dot"></span> САЙТЫ / ДИЗАЙН / РАЗРАБОТКА</p>
+        <h1 id="hero-title">made by<br><span>elesh.</span></h1>
+        <p class="hero-lead">Визуал, который я создаю вместе с ИИ.<br><span>Вырастает из идеи, а не из шаблона.</span></p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#works">Посмотреть работы <span>↘</span></a>
+          <a class="button button-outline" href="#contact">Обсудить идею <span>↗</span></a>
+        </div>
       </div>
-      <div class="scroll-hint"><span class="scroll-line"></span> ЛИСТАЙ НИЖЕ</div>
+      <a class="scroll-hint" href="#works"><span class="scroll-line"></span><span>ЛИСТАЙ НИЖЕ</span></a>
+      <span class="hero-index">01 — 05</span>
     </section>
 
-    <section class="works section-shell section" id="works">
-      <div class="section-heading"><p class="eyebrow">01 / ИЗБРАННОЕ</p><h2>Мои <span>работы.</span></h2><p class="section-note">Каждый проект начинается с идеи и получает свой характер.</p></div>
+    <section class="works section-shell section" id="works" aria-labelledby="works-title">
+      <div class="section-topline"><p class="eyebrow">01 / ПОРТФОЛИО</p><span class="section-index">SELECTED PROJECTS</span></div>
+      <div class="section-heading">
+        <h2 id="works-title">Мои <span>работы.</span></h2>
+        <p class="section-note">Каждый сайт — отдельная идея, визуальный язык и задача.</p>
+      </div>
       <article class="project-card">
-        <a class="project-preview" href="https://v85379682-ui.github.io/bistro-vkusno-demo/" target="_blank" rel="noreferrer" aria-label="Открыть демо сайта Бистро Вкусно">
-          <div class="browser-bar"><span></span><span></span><span></span><small>БИСТРО ВКУСНО</small></div>
-          <div class="preview-content"><div class="preview-mark">БВ<span>.</span></div><p>ВКУСНО.<br>ПРОСТО.<br><em>ПО-ДОМАШНЕМУ.</em></p><div class="preview-plate"></div><span class="preview-link">ПОСМОТРЕТЬ МЕНЮ ↗</span></div>
+        <a class="project-visual" href="https://v85379682-ui.github.io/bistro-vkusno-demo/" target="_blank" rel="noopener noreferrer" aria-label="Открыть демонстрационный сайт Бистро Вкусно">
+          <div class="browser-top">
+            <div class="browser-dots"><i></i><i></i><i></i></div>
+            <span>v85379682-ui.github.io / bistro-vkusno-demo</span>
+            <span class="browser-open">↗</span>
+          </div>
+          <div class="bistro-preview">
+            <div class="bistro-nav"><span class="bistro-logo">БВ<span>.</span></span><span>МЕНЮ　 О НАС　 КОНТАКТЫ</span></div>
+            <div class="bistro-main">
+              <div class="bistro-copy">
+                <p class="bistro-overline">КАФЕ • ВКУСНО И ПО-ДОМАШНЕМУ</p>
+                <p class="bistro-title">ВКУСНО.<br>ПРОСТО.<br><em>С ДУШОЙ.</em></p>
+                <span class="bistro-pill">ПОСМОТРЕТЬ МЕНЮ ↗</span>
+              </div>
+              <div class="bistro-dish" aria-hidden="true"><span></span></div>
+            </div>
+            <div class="bistro-foot"><span>СВЕЖИЕ ИНГРЕДИЕНТЫ</span><span>ХОРОШЕЕ НАСТРОЕНИЕ</span><span>КАЖДЫЙ ДЕНЬ</span></div>
+          </div>
         </a>
-        <div class="project-info"><div><p class="eyebrow">КОНЦЕПТ / 2026</p><h3>Бистро Вкусно</h3><p>Демо-сайт небольшого кафе: меню, информация о заведении и контакты.</p></div><a class="text-link" href="https://v85379682-ui.github.io/bistro-vkusno-demo/" target="_blank" rel="noreferrer">Открыть проект <span>↗</span></a></div>
+        <div class="project-meta">
+          <div class="project-heading"><span class="project-number">01</span><div><p class="eyebrow">ДЕМО-ПРОЕКТ / 2026</p><h3>Бистро Вкусно</h3></div></div>
+          <p class="project-description">Демонстрационный сайт кафе: меню, информация о заведении и контакты.</p>
+          <a class="project-link" href="https://v85379682-ui.github.io/bistro-vkusno-demo/" target="_blank" rel="noopener noreferrer">Открыть проект <span>↗</span></a>
+        </div>
       </article>
-      <p class="coming-soon">ДАЛЬШЕ — БОЛЬШЕ ПРОЕКТОВ <span>✳</span></p>
+      <p class="more-work">БОЛЬШЕ ПРОЕКТОВ СКОРО <span>✳</span></p>
     </section>
 
-    <section class="pricing section-shell section" id="pricing">
-      <div class="section-heading"><p class="eyebrow">02 / СТОИМОСТЬ</p><h2>Сколько <span>стоит?</span></h2><p class="section-note">Цена зависит от задачи, количества страниц и нужного функционала.</p></div>
-      <div class="price-panel"><div><p class="eyebrow">ТВОЯ ИДЕЯ → МОЙ ПЛАН</p><h3>Сначала разберёмся,<br>что нужно именно тебе.</h3></div><div class="price-right"><p>Расскажи о проекте — я предложу подходящий формат и заранее согласую объём работы. Никаких неожиданных пунктов в конце.</p><a class="button button-light" href="#contact">Узнать стоимость <span>↗</span></a></div></div>
-    </section>
-
-    <section class="process section-shell section" id="process">
-      <div class="section-heading"><p class="eyebrow">03 / ПРОЦЕСС</p><h2>Как я <span>работаю.</span></h2><p class="section-note">Понятно, поэтапно и с согласованием важных решений.</p></div>
-      <div class="steps">
-        <article class="step"><span class="step-number">01</span><div><h3>Заявка</h3><p>Ты рассказываешь о задаче, целях сайта и своих пожеланиях.</p></div><span class="step-symbol">↗</span></article>
-        <article class="step"><span class="step-number">02</span><div><h3>План и условия</h3><p>Согласуем структуру, стиль, стоимость и условия до начала работы.</p></div><span class="step-symbol">✳</span></article>
-        <article class="step"><span class="step-number">03</span><div><h3>Эскиз и правки</h3><p>Показываю визуальное направление, создаю сайт и вношу согласованные правки.</p></div><span class="step-symbol">⌘</span></article>
-        <article class="step"><span class="step-number">04</span><div><h3>Готовый сайт</h3><p>Проверяем результат на телефоне и компьютере, затем передаём готовый сайт.</p></div><span class="step-symbol">↗</span></article>
+    <section class="pricing section-shell section" id="pricing" aria-labelledby="pricing-title">
+      <div class="section-topline"><p class="eyebrow">02 / СТОИМОСТЬ</p><span class="section-index">CLEAR & SIMPLE</span></div>
+      <div class="section-heading">
+        <h2 id="pricing-title">Сколько <span>стоит?</span></h2>
+        <p class="section-note">Стоимость зависит от идеи, структуры и нужных возможностей сайта.</p>
+      </div>
+      <div class="price-card">
+        <div class="price-card-title">
+          <p class="eyebrow">ТВОЯ ИДЕЯ → МОЙ ПЛАН</p>
+          <h3>Сначала —<br><span>идея.</span></h3>
+        </div>
+        <div class="price-card-info">
+          <p>Расскажи, какой сайт тебе нужен. Я помогу определить объём работы, предложу визуальное направление и заранее согласую стоимость.</p>
+          <a class="button button-light" href="#contact">Обсудить стоимость <span>↗</span></a>
+        </div>
+        <div class="price-card-foot"><span>БЕЗ ГОТОВЫХ ШАБЛОНОВ</span><span>УСЛОВИЯ ОБСУЖДАЕМ ДО НАЧАЛА</span></div>
       </div>
     </section>
 
-    <section class="contact section-shell section" id="contact">
-      <p class="eyebrow">04 / ТВОЯ ОЧЕРЕДЬ</p><h2>Есть <span>проект?</span></h2><p class="contact-lead">Давай превратим твою идею<br>во что-то настоящее.</p>
+    <section class="process section-shell section" id="process" aria-labelledby="process-title">
+      <div class="section-topline"><p class="eyebrow">03 / ПРОЦЕСС</p><span class="section-index">STEP BY STEP</span></div>
+      <div class="section-heading">
+        <h2 id="process-title">Как я <span>работаю.</span></h2>
+        <p class="section-note">От первой идеи до готового сайта — по понятным этапам.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="step-number">01</span><div class="step-content"><h3>Заявка</h3><p>Обсуждаем твою идею, задачу и то, для кого создаётся сайт.</p></div><span class="step-symbol">↗</span></article>
+        <article class="step"><span class="step-number">02</span><div class="step-content"><h3>План и условия</h3><p>Согласуем структуру, стиль, сроки, стоимость и все важные детали.</p></div><span class="step-symbol">✳</span></article>
+        <article class="step"><span class="step-number">03</span><div class="step-content"><h3>Эскиз и правки</h3><p>Подготавливаю визуальное направление, создаю сайт и вношу согласованные правки.</p></div><span class="step-symbol">⌘</span></article>
+        <article class="step"><span class="step-number">04</span><div class="step-content"><h3>Готовый сайт</h3><p>Проверяем отображение на телефоне и компьютере, затем передаём результат.</p></div><span class="step-symbol">↗</span></article>
+      </div>
+    </section>
+
+    <section class="contact section-shell section" id="contact" aria-labelledby="contact-title">
+      <p class="eyebrow">04 / СЛЕДУЮЩИЙ ШАГ</p>
+      <h2 id="contact-title">Есть <span>идея?</span></h2>
+      <p class="contact-lead">Давай создадим для неё<br>свой сайт.</p>
       <span class="button button-light button-disabled" aria-disabled="true">Написать мне <span>↗</span></span>
-      <p class="contact-hint">Перед публикацией сюда добавим твою настоящую ссылку для связи.</p>
+      <p class="contact-hint">Ссылка для связи появится здесь перед публикацией.</p>
+      <span class="contact-mark">MADE BY ELESH®</span>
     </section>
   </main>
-  <footer class="footer"><a class="brand" href="#top">made by elesh<span>®</span></a><span>СОЗДАНО С ИДЕЕЙ И ВНИМАНИЕМ К ДЕТАЛЯМ</span><a href="#top">НАВЕРХ ↑</a></footer>
+
+  <footer class="footer">
+    <a class="brand" href="#top">made by elesh<span>®</span></a>
+    <span class="footer-note">ВЫРАСТАЕТ ИЗ ИДЕИ, А НЕ ИЗ ШАБЛОНА.</span>
+    <a class="footer-up" href="#top">НАВЕРХ ↑</a>
+  </footer>
+
   <script src="script.js"></script>
 </body>
 </html>
