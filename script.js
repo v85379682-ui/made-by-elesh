@@ -59,7 +59,7 @@
         x: random(-0.04, 1.04),
         headY,
         depth,
-        stem: (0.025 + depth * 0.105) * (height / 800),
+        stem: 0.025 + depth * 0.105,
         bloom: 2.2 + depth * random(3.4, mobile ? 7.5 : 9.5),
         phase: random(0, Math.PI * 2),
         speed: random(0.55, 1.25),
@@ -123,10 +123,10 @@
     ctx.restore();
   }
 
-  function drawPlant(plant, time) {
+  function drawPlant(plant, time, riseOffset) {
     const depth = plant.depth;
     const headX = plant.x * width;
-    const headY = plant.headY * height;
+    const headY = plant.headY * height - riseOffset;
     const sway = Math.sin(time * plant.speed + plant.phase) * plant.sway;
     const stemLength = plant.stem * height;
     const baseX = headX - sway * 0.24;
@@ -241,7 +241,7 @@
     // Передний слой настоящих цветков со стебельками и листьями.
     for (const plant of plants) {
       const plantY = plant.headY * height - currentRise * height * (0.78 + plant.depth * 0.25);
-      if (plantY > -40 && plantY < height + 60) drawPlant(plant, time);
+      if (plantY > -40 && plantY < height + 60) drawPlant(plant, time, currentRise * height * (0.78 + plant.depth * 0.25));
     }
 
     frame += 1;
