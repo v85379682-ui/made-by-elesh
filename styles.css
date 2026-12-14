@@ -201,3 +201,55 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:4px}
  .chat-face i{width:5px;height:5px}
 }
 @media(max-width:390px){.hero h1{font-size:clamp(31px,10vw,40px)}}
+
+
+/* Reference-aligned header: all navigation items remain visible */
+.header{
+  height:48px;
+  padding:0 clamp(10px,2.8vw,28px);
+  border-bottom:1px solid rgba(255,255,255,.035);
+  background:linear-gradient(180deg,rgba(5,5,5,.45),rgba(5,5,5,0));
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+}
+.header .brand{font-size:clamp(8px,1vw,11px);font-weight:500;letter-spacing:-.35px}
+.header .nav{
+  display:flex!important;
+  position:static;
+  align-items:center;
+  flex-direction:row;
+  gap:clamp(8px,1.9vw,25px);
+  padding:0;
+  border:0;
+  background:transparent;
+  font-size:clamp(6px,.72vw,9px);
+  letter-spacing:.65px;
+}
+.header .nav-link{padding:5px 0;border:0;white-space:nowrap}
+.header .nav-contact{padding:6px 13px;gap:8px;font-size:clamp(6px,.7vw,8px);white-space:nowrap}
+.header .menu-toggle{display:none!important}
+.hero{padding-top:48px;align-items:center}
+.hero-copy{transform:translateY(1vh)}
+.hero h1{font-size:clamp(33px,9.2vw,145px);letter-spacing:-.09em}
+.scene-vignette{
+  background:
+    linear-gradient(180deg,#050505 0%,rgba(5,5,5,.82) 22%,rgba(5,5,5,.12) 52%,rgba(5,5,5,.02) 100%),
+    linear-gradient(0deg,rgba(5,5,5,.12),transparent 35%);
+}
+@media(max-width:760px){
+  .header{height:40px;padding:0 8px}
+  .header .brand{font-size:8px;letter-spacing:-.4px}
+  .header .nav{gap:clamp(6px,1.8vw,11px);font-size:clamp(5.7px,1.65vw,7.2px);letter-spacing:.25px}
+  .header .nav-contact{padding:5px 8px;font-size:6px;gap:4px}
+  .hero{min-height:100svh;padding:40px 6px 0}
+  .hero h1{font-size:clamp(32px,9.5vw,76px);letter-spacing:-.09em}
+  .hero-chat{top:54px;right:10px;width:43px;height:43px}
+  .chat-face{width:28px;height:28px;border-width:3px}
+  .chat-face i{width:4px;height:4px}
+}
+@media(max-width:360px){
+  .header .brand{font-size:7px}
+  .header .nav{gap:5px;font-size:5.5px}
+  .header .nav-contact{padding:4px 6px;font-size:5.5px}
+  .hero h1{font-size:31px}
+}
