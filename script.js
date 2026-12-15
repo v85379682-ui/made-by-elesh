@@ -1,316 +1,275 @@
+/**
+ * MADE BY ELESH
+ * - Builds a flower field (stem + leaves + ✿ head)
+ * - Flowers sway gently; on hover they "come alive" (CSS handles bloom/glow)
+ * - Scroll: hero content fades slightly and field drifts up to the top
+ * - Mini slider on "Мои работы"
+ * - Mobile menu toggle
+ */
 (() => {
-  const canvas = document.getElementById('flower-field');
-  const hero = canvas?.closest('.hero');
-  if (!canvas || !hero) return;
-  const ctx = canvas.getContext('2d', { alpha: true });
-  if (!ctx) return;
+  const field = document.getElementById('field');
+  const hero = document.getElementById('top');
+  const heroCenter = document.getElementById('heroCenter');
+  const fieldStage = document.getElementById('fieldStage');
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileNav = document.getElementById('mobileNav');
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const pointer = { x: -1000, y: -1000, active: false };
-  let width = 0, height = 0, dpr = 1;
-  let plants = [], distantFlowers = [], grassBlades = [], sparkles = [];
-  let raf = 0, frame = 0, lastDraw = 0;
-  let targetRise = 0, currentRise = 0;
-
-  const mobile = () => window.innerWidth <= 760;
-  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const random = (lo, hi) => lo + Math.random() * (hi - lo);
-
-  function createField() {
-    plants = [];
-    distantFlowers = [];
-    grassBlades = [];
-    sparkles = [];
-    const phone = mobile();
-
-    // The supplied reference crop provides the photo-real floral texture.
-    // These 300–500 animated plants add gentle, individually phased wind motion.
-    const plantCount = phone ? 300 : 500;
-    const palette = ['#f5dbea', '#dceefa', '#e4def8', '#d8f0ef', '#f3e3ed'];
-
-    for (let i = 0; i < plantCount; i += 1) {
-      const depth = Math.pow(Math.random(), 0.78);
-      const spread = 0.08 + depth * 0.96;
-      const x = 0.5 + random(-spread, spread);
-      const groundY = 0.43 + Math.pow(depth, 1.18) * 0.57;
-      const stemLength = width * (0.012 + depth * random(0.025, 0.075));
-      const color = depth > 0.56 && Math.random() < 0.27
-        ? palette[Math.floor(Math.random() * palette.length)]
-        : '#f4f4f2';
-
-      plants.push({
-        x, depth, groundY, stemLength,
-        size: 0.8 + depth * random(2.8, phone ? 6.2 : 8.5),
-        phase: random(0, Math.PI * 2),
-        speed: random(0.42, 0.9),
-        sway: width * random(0.003, 0.012) * (0.35 + depth),
-        lean: random(-0.42, 0.42),
-        curve: random(-0.3, 0.3),
-        bloomAngle: random(-0.16, 0.16),
-        color,
-        center: depth > 0.74 && Math.random() < 0.13 ? '#f7e4b9' : '#fff'
-      });
-    }
-
-    // Tiny five-petal flowers fade into the horizon.
-    const farCount = phone ? 130 : 220;
-    for (let i = 0; i < farCount; i += 1) {
-      distantFlowers.push({
-        x: random(-0.04, 1.04),
-        y: random(0.38, 0.61),
-        size: random(0.35, 1.0),
-        alpha: random(0.12, 0.48),
-        angle: random(0, Math.PI * 2)
-      });
-    }
-
-    const grassCount = phone ? 190 : 320;
-    for (let i = 0; i < grassCount; i += 1) {
-      const depth = random(0.38, 1);
-      grassBlades.push({
-        x: random(-0.04, 1.04),
-        y: 0.62 + depth * 0.4,
-        depth,
-        length: width * random(0.012, 0.045) * depth,
-        lean: random(-0.65, 0.65),
-        phase: random(0, Math.PI * 2),
-        speed: random(0.35, 0.8),
-        color: Math.random() < 0.5 ? '#203b2d' : '#38513b'
-      });
-    }
-
-    for (let i = 0; i < 22; i += 1) {
-      sparkles.push({x:random(.02,.98),y:random(.09,.41),r:random(.3,.8),phase:random(0,Math.PI*2)});
-    }
-    plants.sort((a,b)=>a.depth-b.depth);
-    grassBlades.sort((a,b)=>a.depth-b.depth);
-  }
-
-  function resize() {
-    const rect = hero.getBoundingClientRect();
-    width = Math.max(1, Math.round(rect.width));
-    height = Math.max(1, Math.round(rect.height));
-    dpr = Math.min(window.devicePixelRatio || 1, mobile() ? 1.05 : 1.35);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    createField();
-    render();
-  }
-
-  function cubicPoint(p0,p1,p2,p3,t) {
-    const u=1-t;
-    return {
-      x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,
-      y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y
+  // ---------------------------
+  // Mobile menu
+  // ---------------------------
+  if (menuToggle && mobileNav) {
+    const closeMenu = () => {
+      mobileNav.classList.remove('is-open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      mobileNav.setAttribute('aria-hidden', 'true');
     };
-  }
 
-  function drawFlower(x,y,size,color,alpha,angle) {
-    ctx.save();
-    ctx.translate(x,y);
-    ctx.rotate(angle);
-    ctx.globalAlpha=alpha;
-    for(let i=0;i<5;i+=1) {
-      ctx.save();
-      ctx.rotate(i*Math.PI*2/5);
-      ctx.fillStyle=color;
-      ctx.beginPath();
-      ctx.ellipse(0,-size*.68,size*.29,size*.68,0,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.fillStyle='#fff';
-    ctx.beginPath();
-    ctx.arc(0,0,Math.max(.3,size*.18),0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function drawLeaf(point,size,side,angle,flutter,alpha) {
-    ctx.save();
-    ctx.translate(point.x,point.y);
-    ctx.rotate(angle);
-    ctx.globalAlpha=alpha;
-    const length=size*(1.9+Math.abs(flutter)*.3);
-    const gradient=ctx.createLinearGradient(0,0,side*length,-size*.15);
-    gradient.addColorStop(0,'#172d21');
-    gradient.addColorStop(.52,'#35583a');
-    gradient.addColorStop(1,'#6e8651');
-    ctx.fillStyle=gradient;
-    ctx.beginPath();
-    ctx.moveTo(0,0);
-    ctx.bezierCurveTo(side*size*.22,-size*.6,side*length*.62,-size*.7+flutter,side*length,-size*.06);
-    ctx.bezierCurveTo(side*length*.68,size*.36,side*size*.3,size*.3,0,0);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle='rgba(190,207,153,.3)';
-    ctx.lineWidth=Math.max(.3,size*.035);
-    ctx.beginPath();
-    ctx.moveTo(0,0);
-    ctx.quadraticCurveTo(side*length*.48,-size*.1+flutter*.3,side*length*.92,-size*.06);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawPlant(p,time,rise) {
-    const baseX=p.x*width;
-    const baseY=p.groundY*height-rise;
-    const stem=p.stemLength*(.72+p.depth*.4);
-    const breeze=Math.sin(time*.7+p.phase*.24);
-    const smallGust=Math.sin(time*1.25+p.phase*1.6);
-    const wind=(breeze*.76+smallGust*.24)*p.sway;
-    const touch=pointer.active
-      ? clamp((baseX-pointer.x)/95,-1,1)*Math.max(0,1-Math.abs(baseY-pointer.y)/150)*(mobile()?12:19)
-      : 0;
-    const lean=p.lean*stem+wind+touch;
-    const curve=p.curve*stem+Math.sin(time*.48+p.phase)*stem*.13;
-    const headX=baseX+lean;
-    const headY=baseY-stem+Math.abs(lean)*.025;
-    const size=p.size*(.44+p.depth*.85);
-    const alpha=.14+p.depth*.66;
-    const petalFlutter=Math.sin(time*1.5+p.phase)*(.035+p.depth*.06);
-    if(baseY < -5 || headY > height+25) return;
-
-    const p0={x:baseX,y:baseY};
-    const p1={x:baseX+lean*.12+curve+wind*.24,y:baseY-stem*.27};
-    const p2={x:headX-lean*.18-curve*.85-wind*.12,y:headY+stem*.23};
-    const p3={x:headX,y:headY+size*.1};
-
-    ctx.save();
-    ctx.globalAlpha=alpha;
-    ctx.lineCap='round';
-    const stemGradient=ctx.createLinearGradient(baseX,baseY,headX,headY);
-    stemGradient.addColorStop(0,'#12251b');
-    stemGradient.addColorStop(.58,p.depth>.6?'#456142':'#2f4935');
-    stemGradient.addColorStop(1,'#7d8c60');
-    ctx.strokeStyle=stemGradient;
-    ctx.lineWidth=.45+p.depth*.65;
-    ctx.beginPath();
-    ctx.moveTo(p0.x,p0.y);
-    ctx.bezierCurveTo(p1.x,p1.y,p2.x,p2.y,p3.x,p3.y);
-    ctx.stroke();
-
-    // Three leaves follow the actual curved stem and flutter independently.
-    [0.32,.57,.78].forEach((t,index)=>{
-      const pt=cubicPoint(p0,p1,p2,p3,t);
-      const tx=3*(1-t)*(1-t)*(p1.x-p0.x)+6*(1-t)*t*(p2.x-p1.x)+3*t*t*(p3.x-p2.x);
-      const ty=3*(1-t)*(1-t)*(p1.y-p0.y)+6*(1-t)*t*(p2.y-p1.y)+3*t*t*(p3.y-p2.y);
-      const tangent=Math.atan2(ty,tx);
-      const side=index%2===0?-1:1;
-      const flutter=Math.sin(time*1.4+p.phase+index*2)*.15;
-      const leafSize=size*(.9+p.depth*.9)*(index===2?.7:1);
-      drawLeaf(pt,leafSize,side,tangent+side*(.68+flutter),flutter,alpha*.9);
+    menuToggle.addEventListener('click', () => {
+      const open = mobileNav.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+      mobileNav.setAttribute('aria-hidden', String(!open));
     });
 
-    // Curved five-petal bloom with a soft breeze response.
-    ctx.save();
-    ctx.translate(headX,headY);
-    ctx.rotate(p.bloomAngle+petalFlutter+Math.atan2(lean,stem)*.45);
-    for(let i=0;i<5;i+=1) {
-      ctx.save();
-      ctx.rotate(i*Math.PI*2/5+.02*Math.sin(time+p.phase+i));
-      const petalSize=size*(.94+.06*Math.sin(p.phase+i*1.8));
-      const petalGradient=ctx.createLinearGradient(0,0,0,-petalSize);
-      petalGradient.addColorStop(0,p.color);
-      petalGradient.addColorStop(.7,'#fff');
-      petalGradient.addColorStop(1,p.color==='#f4f4f2'?'#dededb':p.color);
-      ctx.fillStyle=petalGradient;
-      ctx.beginPath();
-      ctx.moveTo(0,0);
-      ctx.bezierCurveTo(-size*.3,-petalSize*.34,-size*.31,-petalSize*.84,0,-petalSize);
-      ctx.bezierCurveTo(size*.31,-petalSize*.84,size*.3,-petalSize*.34,0,0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-    ctx.fillStyle=p.center;
-    ctx.beginPath();
-    ctx.arc(0,0,Math.max(.35,size*.18),0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-    ctx.restore();
+    mobileNav.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileNav.classList.contains('is-open')) return;
+      if (mobileNav.contains(e.target) || menuToggle.contains(e.target)) return;
+      closeMenu();
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 760) closeMenu();
+    });
   }
 
-  function drawGrass(g,time,rise) {
-    const x=g.x*width;
-    const y=g.y*height-rise;
-    const len=g.length;
-    const wave=Math.sin(time*g.speed+g.phase)*len*.25;
-    const lean=g.lean*len;
-    ctx.save();
-    ctx.globalAlpha=.13+g.depth*.28;
-    ctx.strokeStyle=g.color;
-    ctx.lineWidth=.4+g.depth*.55;
-    ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.bezierCurveTo(x+lean*.2,y-len*.3,x+lean+wave*.35,y-len*.72,x+lean+wave,y-len);
-    ctx.stroke();
-    ctx.restore();
+  // ---------------------------
+  // Flower field
+  // ---------------------------
+  if (field) {
+    const PALETTES = [
+      { petal: '#f28ab2', center: '#ffd86a', glow: 'rgba(255, 140, 185, 0.85)' },
+      { petal: '#ffd36f', center: '#8a4a22', glow: 'rgba(255, 215, 110, 0.85)' },
+      { petal: '#ffb06a', center: '#7a3d1e', glow: 'rgba(255, 175, 110, 0.85)' },
+      { petal: '#e2a6f2', center: '#ffe28a', glow: 'rgba(220, 160, 255, 0.85)' },
+      { petal: '#ff8fa3', center: '#ffd36a', glow: 'rgba(255, 140, 165, 0.9)' },
+      { petal: '#f6ecd2', center: '#f2b84b', glow: 'rgba(255, 245, 210, 0.8)' },
+      { petal: '#ff9bc0', center: '#ffe08a', glow: 'rgba(255, 155, 195, 0.9)' },
+      { petal: '#f3a66a', center: '#6f3a18', glow: 'rgba(255, 175, 120, 0.85)' },
+      { petal: '#cfa0f0', center: '#ffe68f', glow: 'rgba(205, 160, 245, 0.85)' }
+    ];
+
+    // Deterministic pseudo-random so the meadow is stable on reload
+    function mulberry32(seed) {
+      let t = seed >>> 0;
+      return function () {
+        t += 0x6d2b79f5;
+        let r = Math.imul(t ^ (t >>> 15), t | 1);
+        r ^= r + Math.imul(r ^ (r >>> 7), r | 61);
+        return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const rand = mulberry32(9152026);
+    const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+    const range = (min, max) => min + rand() * (max - min);
+
+    const isSmall = window.matchMedia('(max-width: 700px)').matches;
+
+    // Layers from back (far/small) to front (near/big)
+    const LAYERS = isSmall
+      ? [
+          { count: 10, bottom: [46, 56], size: [18, 26], scale: [0.55, 0.7],  z: 10, opacity: 0.75 },
+          { count: 11, bottom: [34, 46], size: [24, 34], scale: [0.7, 0.88],  z: 20, opacity: 0.85 },
+          { count: 10, bottom: [20, 34], size: [32, 44], scale: [0.88, 1.05], z: 30, opacity: 0.95 },
+          { count: 9,  bottom: [6, 20],  size: [42, 58], scale: [1.02, 1.22], z: 40, opacity: 1 }
+        ]
+      : [
+          { count: 14, bottom: [52, 62], size: [18, 26], scale: [0.5, 0.68],  z: 10, opacity: 0.72 },
+          { count: 16, bottom: [40, 52], size: [24, 34], scale: [0.66, 0.84], z: 20, opacity: 0.82 },
+          { count: 15, bottom: [28, 42], size: [32, 44], scale: [0.82, 1.0],  z: 30, opacity: 0.92 },
+          { count: 14, bottom: [14, 30], size: [42, 58], scale: [0.98, 1.18], z: 40, opacity: 1 },
+          { count: 12, bottom: [2, 16],  size: [54, 74], scale: [1.12, 1.35], z: 50, opacity: 1 }
+        ];
+
+    const frag = document.createDocumentFragment();
+
+    LAYERS.forEach((layer) => {
+      for (let i = 0; i < layer.count; i++) {
+        const palette = pick(PALETTES);
+        const x = range(2, 98);
+        const bottom = range(layer.bottom[0], layer.bottom[1]);
+        const size = range(layer.size[0], layer.size[1]);
+        const scale = range(layer.scale[0], layer.scale[1]);
+        const lean = range(-8, 8);
+        const dur = range(3.4, 6.2);
+        const delay = -range(0, 6);
+
+        const flower = document.createElement('div');
+        flower.className = 'flower';
+        flower.style.setProperty('--x', x.toFixed(2));
+        flower.style.setProperty('--bottom', bottom.toFixed(2) + '%');
+        flower.style.setProperty('--size', size.toFixed(1) + 'px');
+        flower.style.setProperty('--scale', scale.toFixed(3));
+        flower.style.setProperty('--z', String(layer.z + i));
+        flower.style.setProperty('--lean', lean.toFixed(2) + 'deg');
+        flower.style.setProperty('--dur', dur.toFixed(2) + 's');
+        flower.style.setProperty('--delay', delay.toFixed(2) + 's');
+        flower.style.setProperty('--petal', palette.petal);
+        flower.style.setProperty('--center', palette.center);
+        flower.style.setProperty('--glow', palette.glow);
+        flower.style.opacity = String(layer.opacity);
+
+        flower.innerHTML = `
+          <div class="flower-sway">
+            <div class="stem">
+              <span class="leaf leaf-l"></span>
+              <span class="leaf leaf-r"></span>
+            </div>
+            <div class="bloom">
+              <span class="bloom-shape" aria-hidden="true"></span>
+              <span class="bloom-center"></span>
+            </div>
+          </div>
+        `;
+
+        frag.appendChild(flower);
+      }
+    });
+
+    field.appendChild(frag);
   }
 
-  function render() {
-    ctx.clearRect(0,0,width,height);
-    const time=frame/30;
-    const rise=currentRise*height*.22;
+  // ---------------------------
+  // Scroll effect: lift the field up toward the top and soften the hero text
+  // ---------------------------
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    for(const s of sparkles) {
-      ctx.globalAlpha=.18+.28*(.5+.5*Math.sin(time*1.1+s.phase));
-      ctx.fillStyle='#fff';
-      ctx.beginPath();
-      ctx.arc(s.x*width,s.y*height-rise*.12,s.r,0,Math.PI*2);
-      ctx.fill();
-    }
-    for(const g of grassBlades) drawGrass(g,time,rise);
-    for(const flower of distantFlowers) {
-      drawFlower(flower.x*width,flower.y*height-rise*.1,flower.size,'#f4f4f2',flower.alpha,flower.angle);
-    }
-    for(const p of plants) drawPlant(p,time,rise);
-    ctx.globalAlpha=1;
-    frame+=1;
+  function clamp01(n) {
+    return Math.min(1, Math.max(0, n));
   }
 
   function updateScroll() {
-    targetRise=clamp(window.scrollY/Math.max(1,hero.offsetHeight),0,1);
-    if(reducedMotion) { currentRise=targetRise; render(); }
-  }
+    if (!hero) return;
 
-  function animate(timestamp) {
-    if(document.hidden||reducedMotion) { raf=0; return; }
-    if(timestamp-lastDraw>=1000/30) {
-      currentRise+=(targetRise-currentRise)*.06;
-      if(Math.abs(targetRise-currentRise)<.0005) currentRise=targetRise;
-      render();
-      lastDraw=timestamp;
+    const rect = hero.getBoundingClientRect();
+    const scrollable = Math.max(1, hero.offsetHeight - window.innerHeight);
+    const scrolled = Math.min(scrollable, Math.max(0, -rect.top));
+    const p = clamp01(scrolled / scrollable);
+    const eased = p * p * (3 - 2 * p); // smoothstep
+
+    if (fieldStage) {
+      // Lift the whole flower field toward the top of the screen as user scrolls
+      const lift = eased * window.innerHeight * 0.62;
+      const scale = 1 + eased * 0.04;
+      fieldStage.style.transform = `translate3d(0, ${-lift.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
+      fieldStage.style.opacity = (1 - eased * 0.08).toFixed(3);
     }
-    raf=requestAnimationFrame(animate);
+
+    if (heroCenter) {
+      // Keep text readable, then gently fade/shift it as the field rises
+      const fade = clamp01(1 - eased * 0.75);
+      const shift = eased * -60;
+      heroCenter.style.opacity = fade.toFixed(3);
+      heroCenter.style.transform = `translateX(-50%) translateY(${shift.toFixed(1)}px)`;
+    }
   }
 
-  function start() {
-    if(!reducedMotion&&!document.hidden&&!raf) raf=requestAnimationFrame(animate);
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(() => {
+      updateScroll();
+      ticking = false;
+    });
   }
-  function stop() { if(raf) cancelAnimationFrame(raf); raf=0; }
 
-  function movePointer(event) {
-    const rect=canvas.getBoundingClientRect();
-    pointer.x=event.clientX-rect.left;
-    pointer.y=event.clientY-rect.top;
-    pointer.active=true;
-    if(reducedMotion) render();
-  }
-  window.addEventListener('pointermove',movePointer,{passive:true});
-  window.addEventListener('pointerdown',movePointer,{passive:true});
-  window.addEventListener('pointerup',event=>{if(event.pointerType!=='mouse')pointer.active=false;},{passive:true});
-  window.addEventListener('pointercancel',()=>{pointer.active=false;},{passive:true});
-  window.addEventListener('pointerleave',()=>{pointer.active=false;},{passive:true});
-  window.addEventListener('scroll',updateScroll,{passive:true});
-  window.addEventListener('resize',resize,{passive:true});
-  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-
-  resize();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
   updateScroll();
-  start();
+
+  // ---------------------------
+  // Mini slider (Works)
+  // ---------------------------
+  const slides = Array.from(document.querySelectorAll('.mini-slide'));
+  const dots = Array.from(document.querySelectorAll('.slider-dot'));
+  const prev = document.getElementById('sliderPrev');
+  const next = document.getElementById('sliderNext');
+  const counter = document.getElementById('sliderCounter');
+
+  if (slides.length > 0) {
+    let index = 0;
+
+    const render = (nextIndex) => {
+      index = (nextIndex + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('is-active', i === index);
+      });
+      dots.forEach((dot, i) => {
+        const active = i === index;
+        dot.classList.toggle('is-active', active);
+        if (active) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+      if (counter) {
+        const current = String(index + 1).padStart(2, '0');
+        const total = String(slides.length).padStart(2, '0');
+        counter.textContent = `${current} / ${total}`;
+      }
+    };
+
+    if (prev) prev.addEventListener('click', () => render(index - 1));
+    if (next) next.addEventListener('click', () => render(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => render(i)));
+
+    // Basic swipe support
+    const viewport = document.querySelector('.mini-slider-viewport');
+    if (viewport) {
+      let startX = 0;
+      let deltaX = 0;
+      let touching = false;
+
+      viewport.addEventListener('touchstart', (e) => {
+        touching = true;
+        startX = e.touches[0].clientX;
+        deltaX = 0;
+      }, { passive: true });
+
+      viewport.addEventListener('touchmove', (e) => {
+        if (!touching) return;
+        deltaX = e.touches[0].clientX - startX;
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', () => {
+        if (!touching) return;
+        touching = false;
+        if (Math.abs(deltaX) > 40) {
+          render(index + (deltaX < 0 ? 1 : -1));
+        }
+        deltaX = 0;
+      });
+    }
+
+    render(0);
+  }
+
+  // ---------------------------
+  // Smooth anchor fallback (CSS handles most cases)
+  // ---------------------------
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const id = link.getAttribute('href');
+    if (!id || id === '#') return;
+    const target = document.querySelector(id);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({
+      behavior: prefersReduced.matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+    history.pushState(null, '', id);
+  });
 })();
