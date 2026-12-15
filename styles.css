@@ -293,7 +293,7 @@ p, h1, h2, h3, figure {
   left: 0;
   right: 0;
   bottom: 0;
-  height: min(56vh, 560px);
+  height: min(62vh, 640px);
   z-index: 10;
   pointer-events: none;
   transform-origin: 50% 100%;
@@ -316,10 +316,23 @@ p, h1, h2, h3, figure {
 
 .field {
   position: absolute;
-  inset: 0;
+  left: -4%;
+  right: -4%;
+  top: 0;
+  bottom: 0;
   pointer-events: auto;
-  perspective: 800px;
-  perspective-origin: 50% 30%;
+}
+
+/* depth haze at the far/horizon side */
+.field-haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 42%;
+  background: linear-gradient(to bottom, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.15) 45%, rgba(5,5,5,0) 100%);
+  z-index: 90;
+  pointer-events: none;
 }
 
 .field-fade {
@@ -327,9 +340,9 @@ p, h1, h2, h3, figure {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 22%;
+  height: 18%;
   background: linear-gradient(to bottom, rgba(5,5,5,0), #050505);
-  z-index: 30;
+  z-index: 100;
   pointer-events: none;
 }
 
@@ -339,11 +352,20 @@ p, h1, h2, h3, figure {
   bottom: var(--bottom);
   left: calc(var(--x) * 1%);
   width: var(--size);
-  height: calc(var(--size) * 2.2);
+  height: calc(var(--size) * 2.4);
   margin-left: calc(var(--size) * -0.5);
   transform-origin: 50% 100%;
   transform: scale(var(--scale));
   z-index: var(--z);
+  will-change: transform;
+}
+
+/* Bend wrapper: JS applies mouse-repel transform here */
+.flower-bend {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
 }
 
 .flower-sway {
@@ -359,20 +381,20 @@ p, h1, h2, h3, figure {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 3px;
-  height: 58%;
-  margin-left: -1.5px;
-  background: linear-gradient(to top, #1f3a19, #6f9a5f 55%, #93ba7a);
-  border-radius: 3px;
+  width: 2px;
+  height: 62%;
+  margin-left: -1px;
+  background: linear-gradient(to top, #1a3318, #5f8a55 55%, #8fb87a);
+  border-radius: 2px;
   transform-origin: 50% 100%;
 }
 
 /* Leaves */
 .leaf {
   position: absolute;
-  width: calc(var(--size) * 0.52);
-  height: calc(var(--size) * 0.22);
-  background: linear-gradient(135deg, #8fbc72 0%, #3f6a38 100%);
+  width: calc(var(--size) * 0.55);
+  height: calc(var(--size) * 0.2);
+  background: linear-gradient(135deg, #7faa68 0%, #3e6638 100%);
   border-radius: 100% 0 100% 0;
   left: 50%;
   bottom: 28%;
@@ -380,45 +402,42 @@ p, h1, h2, h3, figure {
 }
 
 .leaf-l {
-  transform: translateX(-100%) scaleX(-1) rotate(18deg);
+  transform: translateX(-100%) scaleX(-1) rotate(22deg);
 }
 
 .leaf-r {
   transform: translateX(1px) rotate(-18deg);
-  bottom: 40%;
+  bottom: 42%;
 }
 
-/* Bloom (the flower head) */
+/* Bloom (the flower head) - white ✿ */
 .bloom {
   position: absolute;
   top: 0;
   left: 50%;
-  width: calc(var(--size) * 1.05);
-  height: calc(var(--size) * 1.05);
-  margin-left: calc(var(--size) * -0.525);
+  width: calc(var(--size) * 1.1);
+  height: calc(var(--size) * 1.1);
+  margin-left: calc(var(--size) * -0.55);
   transform-origin: 50% 60%;
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
 }
 
 .bloom-shape {
   position: absolute;
   inset: 0;
-  font-size: calc(var(--size) * 1.05);
+  font-size: calc(var(--size) * 1.1);
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--petal);
+  color: #f5f3ef;
   text-shadow:
-    0 0 10px var(--glow),
-    0 0 24px var(--glow);
-  filter: saturate(1.05);
-  transition: filter 0.45s ease, text-shadow 0.45s ease;
+    0 0 6px rgba(255, 255, 255, 0.25),
+    0 0 18px rgba(255, 255, 255, 0.12);
   user-select: none;
 }
 
 .bloom-shape::before {
-  content: "✿";
+  content: "\273F";
 }
 
 /* Center dot on top of the ✿ */
@@ -426,41 +445,13 @@ p, h1, h2, h3, figure {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 22%;
-  height: 22%;
-  margin: -11% 0 0 -11%;
+  width: 20%;
+  height: 20%;
+  margin: -10% 0 0 -10%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff3b0, var(--center) 70%);
-  box-shadow: 0 0 8px rgba(255, 235, 150, 0.45);
+  background: radial-gradient(circle at 35% 35%, #fff8d6, #f2d98a 70%);
+  box-shadow: 0 0 6px rgba(255, 240, 180, 0.35);
   z-index: 2;
-  transition: transform 0.45s ease, box-shadow 0.45s ease;
-}
-
-/* Hover / alive state */
-.flower:hover {
-  z-index: 500 !important;
-}
-
-.flower:hover .flower-sway {
-  animation-play-state: paused;
-}
-
-.flower:hover .bloom {
-  transform: scale(1.35) rotate(12deg) translateY(-4px);
-  filter: drop-shadow(0 0 10px var(--glow));
-}
-
-.flower:hover .bloom-shape {
-  filter: saturate(1.35) brightness(1.15);
-  text-shadow:
-    0 0 14px var(--glow),
-    0 0 34px var(--glow),
-    0 0 54px rgba(255, 255, 255, 0.18);
-}
-
-.flower:hover .bloom-center {
-  transform: scale(1.2);
-  box-shadow: 0 0 14px rgba(255, 240, 170, 0.95), 0 0 28px var(--glow);
 }
 
 @keyframes sway {
