@@ -545,6 +545,20 @@ p, h1, h2, h3, figure {
   background: #2a2826;
 }
 
+/* On dark sections, make black buttons visible */
+.section-works .btn-black,
+.section-pricing .btn-black {
+  background: #f3f1ec;
+  color: #111111;
+  border-color: #f3f1ec;
+}
+
+.section-works .btn-black:hover,
+.section-pricing .btn-black:hover {
+  background: #ffffff;
+  color: #111111;
+}
+
 .btn-white {
   background: #f3f1ec;
   color: #111111;
@@ -559,15 +573,23 @@ p, h1, h2, h3, figure {
    WORKS
    ========================================= */
 .section-works {
-  background: var(--paper);
-  color: var(--ink);
+  background: #050505;
+  color: #f3f1ec;
   padding-top: 104px;
   padding-bottom: 104px;
 }
 
+.section-works .section-label {
+  color: #8f8982;
+}
+
+.section-works .section-title {
+  color: #f5f2ed;
+}
+
 .work-card {
-  background: #fbf9f6;
-  border: 1px solid var(--line-light);
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   padding: 28px;
 }
 
@@ -578,7 +600,7 @@ p, h1, h2, h3, figure {
   gap: 20px;
   padding-bottom: 22px;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--line-light);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .work-card-name {
@@ -586,14 +608,14 @@ p, h1, h2, h3, figure {
   font-size: clamp(22px, 3vw, 34px);
   font-weight: 500;
   letter-spacing: -0.02em;
-  color: #161412;
+  color: #f3f1ec;
 }
 
 .work-card-count {
   font-size: 12px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #7a746d;
+  color: #9a958f;
 }
 
 .work-gallery {
@@ -624,7 +646,7 @@ p, h1, h2, h3, figure {
 .work-card-bottom {
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid var(--line-light);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -635,19 +657,31 @@ p, h1, h2, h3, figure {
   max-width: 560px;
   font-size: 16px;
   line-height: 1.8;
-  color: #5f5a54;
+  color: #bdb8b0;
 }
 
 /* =========================================
    PRICING
    ========================================= */
 .section-pricing {
-  background: #ece8e1;
-  color: var(--ink);
+  background: #050505;
+  color: #f3f1ec;
   padding-top: 96px;
   padding-bottom: 96px;
-  border-top: 1px solid rgba(17, 17, 17, 0.08);
-  border-bottom: 1px solid rgba(17, 17, 17, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.section-pricing .section-label {
+  color: #8f8982;
+}
+
+.section-pricing .section-title {
+  color: #f5f2ed;
+}
+
+.section-pricing .section-text {
+  color: #bdb8b0;
 }
 
 .section-pricing .btn {
@@ -658,33 +692,41 @@ p, h1, h2, h3, figure {
    PROCESS
    ========================================= */
 .section-process {
-  background: var(--paper);
-  color: var(--ink);
+  background: #050505;
+  color: #f3f1ec;
   padding-top: 104px;
   padding-bottom: 110px;
+}
+
+.section-process .section-label {
+  color: #8f8982;
+}
+
+.section-process .section-title {
+  color: #f5f2ed;
 }
 
 .steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  border-top: 1px solid var(--line-light);
-  border-left: 1px solid var(--line-light);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .step {
   padding: 32px 28px 34px;
-  border-right: 1px solid var(--line-light);
-  border-bottom: 1px solid var(--line-light);
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   min-height: 260px;
-  background: #fbf9f6;
+  background: #0d0d0d;
 }
 
 .step-num {
   font-family: "Unbounded", "Manrope", sans-serif;
   font-size: 18px;
   font-weight: 500;
-  color: #1a1816;
+  color: #f3f1ec;
   margin-bottom: 54px;
   letter-spacing: -0.02em;
 }
@@ -695,7 +737,7 @@ p, h1, h2, h3, figure {
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.02em;
-  color: #161412;
+  color: #f5f2ed;
   margin-bottom: 16px;
   text-wrap: balance;
 }
@@ -703,7 +745,7 @@ p, h1, h2, h3, figure {
 .step-desc {
   font-size: 15px;
   line-height: 1.8;
-  color: #5f5a54;
+  color: #bdb8b0;
   max-width: 260px;
 }
 
@@ -711,14 +753,11 @@ p, h1, h2, h3, figure {
    CONTACT / FOOTER
    ========================================= */
 .section-contact {
-  background: #0a0a0a;
+  background: #050505;
   color: #f3f1ec;
-  padding-top: 110px;
-  padding-bottom: 110px;
-}
-
-.section-contact .section-label {
-  color: #8f8982;
+  padding-top: 120px;
+  padding-bottom: 120px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .section-contact .section-title {
@@ -726,7 +765,7 @@ p, h1, h2, h3, figure {
 }
 
 .section-contact .section-text {
-  color: #bcb6ae;
+  color: #bdb8b0;
   margin-left: auto;
   margin-right: auto;
 }
@@ -931,7 +970,7 @@ p, h1, h2, h3, figure {
   font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #7a746d;
+  color: #a9a49d;
   font-variant-numeric: tabular-nums;
   min-width: 56px;
 }
@@ -949,16 +988,16 @@ p, h1, h2, h3, figure {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  border: 1px solid rgba(17, 17, 17, 0.22);
-  color: #1a1816;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f3f1ec;
   background: transparent;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }
 
 .slider-arrow:hover {
-  background: #111111;
-  color: #f4f1ec;
-  border-color: #111111;
+  background: #f3f1ec;
+  color: #111111;
+  border-color: #f3f1ec;
   transform: translateY(-1px);
 }
 
@@ -970,8 +1009,8 @@ p, h1, h2, h3, figure {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: #d9d4cc;
-  border: 1px solid var(--line-light);
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .mini-slide {
@@ -1035,18 +1074,18 @@ p, h1, h2, h3, figure {
   padding: 0;
   border: 0;
   border-radius: 2px;
-  background: rgba(17, 17, 17, 0.2);
+  background: rgba(255, 255, 255, 0.25);
   cursor: pointer;
   transition: width 0.3s ease, background-color 0.3s ease;
 }
 
 .slider-dot:hover {
-  background: rgba(17, 17, 17, 0.45);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .slider-dot.is-active {
   width: 42px;
-  background: #161412;
+  background: #f3f1ec;
 }
 
 @media (max-width: 700px) {
