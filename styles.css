@@ -372,8 +372,8 @@ p, h1, h2, h3, figure {
   position: absolute;
   inset: 0;
   transform-origin: 50% 100%;
-  animation: sway var(--dur) ease-in-out infinite;
-  animation-delay: var(--delay);
+  transform: rotate(var(--lean));
+  will-change: transform;
 }
 
 /* Stem */
@@ -449,15 +449,12 @@ p, h1, h2, h3, figure {
   height: 20%;
   margin: -10% 0 0 -10%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #fff8d6, #f2d98a 70%);
-  box-shadow: 0 0 6px rgba(255, 240, 180, 0.35);
+  background: #ffffff;
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.35);
   z-index: 2;
 }
 
-@keyframes sway {
-  0%, 100% { transform: rotate(calc(var(--lean) - 2.4deg)); }
-  50%      { transform: rotate(calc(var(--lean) + 3deg)); }
-}
+/* Flower sway is driven by Anime.js so it stays separate from Motion's scroll layer. */
 
 /* =========================================
    SECTIONS (shared)
