@@ -65,21 +65,21 @@ import { animate as motionAnimate, scroll as motionScroll } from "https://cdn.js
 
     const layers = isSmall
       ? [
-          { count: 18, bottom: [72, 82], size: [9, 13], scale: [0.38, 0.5], z: 10, opacity: [0.3, 0.48] },
-          { count: 24, bottom: [62, 73], size: [12, 16], scale: [0.5, 0.64], z: 20, opacity: [0.4, 0.6] },
-          { count: 25, bottom: [51, 63], size: [15, 20], scale: [0.62, 0.78], z: 30, opacity: [0.52, 0.72] },
-          { count: 24, bottom: [39, 52], size: [19, 26], scale: [0.74, 0.9], z: 40, opacity: [0.64, 0.84] },
-          { count: 22, bottom: [26, 40], size: [24, 34], scale: [0.88, 1.04], z: 50, opacity: [0.76, 0.92] },
-          { count: 18, bottom: [12, 27], size: [32, 44], scale: [1.0, 1.18], z: 60, opacity: [0.88, 0.98] },
-          { count: 12, bottom: [0, 14], size: [42, 56], scale: [1.12, 1.32], z: 70, opacity: [0.94, 1.0] }
+          { count: 18, bottom: [72, 82], size: [9, 13], scale: [0.38, 0.5], z: 10, opacity: [0.56, 0.7] },
+          { count: 24, bottom: [62, 73], size: [12, 16], scale: [0.5, 0.64], z: 20, opacity: [0.64, 0.78] },
+          { count: 25, bottom: [51, 63], size: [15, 20], scale: [0.62, 0.78], z: 30, opacity: [0.72, 0.84] },
+          { count: 24, bottom: [39, 52], size: [19, 26], scale: [0.74, 0.9], z: 40, opacity: [0.8, 0.9] },
+          { count: 22, bottom: [26, 40], size: [24, 34], scale: [0.88, 1.04], z: 50, opacity: [0.86, 0.95] },
+          { count: 18, bottom: [12, 27], size: [32, 44], scale: [1.0, 1.18], z: 60, opacity: [0.97, 1.0] },
+          { count: 12, bottom: [0, 14], size: [42, 56], scale: [1.12, 1.32], z: 70, opacity: [0.97, 1.0] }
         ]
       : [
-          { count: 30, bottom: [73, 83], size: [9, 13], scale: [0.36, 0.5], z: 10, opacity: [0.28, 0.46] },
-          { count: 38, bottom: [63, 74], size: [12, 16], scale: [0.48, 0.62], z: 20, opacity: [0.38, 0.58] },
-          { count: 40, bottom: [53, 64], size: [15, 20], scale: [0.6, 0.76], z: 30, opacity: [0.5, 0.7] },
-          { count: 38, bottom: [43, 54], size: [19, 26], scale: [0.72, 0.88], z: 40, opacity: [0.62, 0.82] },
-          { count: 34, bottom: [32, 44], size: [24, 34], scale: [0.86, 1.02], z: 50, opacity: [0.74, 0.9] },
-          { count: 28, bottom: [21, 33], size: [32, 44], scale: [0.98, 1.16], z: 60, opacity: [0.84, 0.96] },
+          { count: 30, bottom: [73, 83], size: [9, 13], scale: [0.36, 0.5], z: 10, opacity: [0.5, 0.66] },
+          { count: 38, bottom: [63, 74], size: [12, 16], scale: [0.48, 0.62], z: 20, opacity: [0.6, 0.74] },
+          { count: 40, bottom: [53, 64], size: [15, 20], scale: [0.6, 0.76], z: 30, opacity: [0.7, 0.82] },
+          { count: 38, bottom: [43, 54], size: [19, 26], scale: [0.72, 0.88], z: 40, opacity: [0.78, 0.9] },
+          { count: 34, bottom: [32, 44], size: [24, 34], scale: [0.86, 1.02], z: 50, opacity: [0.86, 0.95] },
+          { count: 28, bottom: [21, 33], size: [32, 44], scale: [0.98, 1.16], z: 60, opacity: [0.92, 0.98] },
           { count: 22, bottom: [10, 22], size: [42, 56], scale: [1.1, 1.3], z: 70, opacity: [0.92, 1.0] },
           { count: 16, bottom: [-2, 11], size: [52, 68], scale: [1.22, 1.44], z: 80, opacity: [0.97, 1.0] }
         ];
