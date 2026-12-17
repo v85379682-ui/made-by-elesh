@@ -293,7 +293,7 @@ p, h1, h2, h3, figure {
   left: 0;
   right: 0;
   bottom: 0;
-  height: min(62vh, 640px);
+  height: min(68vh, 700px);
   z-index: 10;
   pointer-events: none;
   transform-origin: 50% 100%;
@@ -311,7 +311,7 @@ p, h1, h2, h3, figure {
     radial-gradient(ellipse 25% 30% at 30% 68%, rgba(255, 170, 190, 0.12), transparent 70%),
     radial-gradient(ellipse 25% 30% at 70% 65%, rgba(255, 210, 120, 0.10), transparent 70%),
     radial-gradient(ellipse 70% 35% at 50% 35%, rgba(140, 110, 150, 0.10), transparent 72%);
-  filter: blur(8px);
+  filter: blur(3px);
 }
 
 .field {
@@ -321,6 +321,7 @@ p, h1, h2, h3, figure {
   top: 0;
   bottom: 0;
   pointer-events: auto;
+  z-index: 2;
 }
 
 /* depth haze at the far/horizon side */
@@ -329,9 +330,9 @@ p, h1, h2, h3, figure {
   left: 0;
   right: 0;
   top: 0;
-  height: 42%;
-  background: linear-gradient(to bottom, rgba(5,5,5,0.55) 0%, rgba(5,5,5,0.15) 45%, rgba(5,5,5,0) 100%);
-  z-index: 90;
+  height: 24%;
+  background: linear-gradient(to bottom, rgba(5,5,5,0.18) 0%, rgba(5,5,5,0.06) 45%, rgba(5,5,5,0) 100%);
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -340,9 +341,9 @@ p, h1, h2, h3, figure {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 18%;
-  background: linear-gradient(to bottom, rgba(5,5,5,0), #050505);
-  z-index: 100;
+  height: 7%;
+  background: linear-gradient(to bottom, rgba(5,5,5,0), rgba(5,5,5,0.35));
+  z-index: 1;
   pointer-events: none;
 }
 
@@ -431,12 +432,12 @@ p, h1, h2, h3, figure {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 27%;
-  height: 43%;
+  width: 31%;
+  height: 46%;
   border-radius: 50% 50% 48% 48%;
-  background: linear-gradient(145deg, #ffffff 0%, #f4f2ed 72%, #d9d6d0 100%);
+  background: #fff;
   transform-origin: 50% 100%;
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.18);
+  box-shadow: 0 1px 5px rgba(255, 255, 255, 0.22);
 }
 
 .petal-1 { transform: translate(-50%, -100%) rotate(0deg) translateY(-18%); }
@@ -864,7 +865,7 @@ p, h1, h2, h3, figure {
   }
 
   .field-stage {
-    height: min(48vh, 430px);
+    height: min(58vh, 520px);
   }
 
   .section {
@@ -917,7 +918,7 @@ p, h1, h2, h3, figure {
   }
 
   .field-stage {
-    height: 44vh;
+    height: 54vh;
   }
 
   .btn {
