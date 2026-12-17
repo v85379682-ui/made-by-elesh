@@ -242,7 +242,10 @@ p, h1, h2, h3, figure {
   font-weight: 700;
   letter-spacing: -0.04em;
   text-transform: uppercase;
-  color: #f7f4ef;
+  color: rgba(226, 226, 232, 0.82);
+  text-transform: lowercase;
+  letter-spacing: -0.075em;
+  text-shadow: 0 3px 28px rgba(255,255,255,0.08);
   margin: 0;
   text-wrap: balance;
 }
@@ -432,10 +435,10 @@ p, h1, h2, h3, figure {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 31%;
-  height: 46%;
-  border-radius: 50% 50% 48% 48%;
-  background: #fff;
+  width: 28%;
+  height: 43%;
+  border-radius: 52% 52% 48% 48%;
+  background: var(--petal-color, #fff);
   transform-origin: 50% 100%;
   box-shadow: 0 1px 5px rgba(255, 255, 255, 0.22);
 }
@@ -455,8 +458,8 @@ p, h1, h2, h3, figure {
   height: 20%;
   margin: -10% 0 0 -10%;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 7px rgba(255, 255, 255, 0.35);
+  background: var(--petal-color, #ffffff);
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.28);
   z-index: 2;
 }
 
