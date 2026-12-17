@@ -424,21 +424,26 @@ p, h1, h2, h3, figure {
 .bloom-shape {
   position: absolute;
   inset: 0;
-  font-size: calc(var(--size) * 1.1);
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #f5f3ef;
-  text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.25),
-    0 0 18px rgba(255, 255, 255, 0.12);
   user-select: none;
 }
 
-.bloom-shape::before {
-  content: "\273F";
+.petal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 27%;
+  height: 43%;
+  border-radius: 50% 50% 48% 48%;
+  background: linear-gradient(145deg, #ffffff 0%, #f4f2ed 72%, #d9d6d0 100%);
+  transform-origin: 50% 100%;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.18);
 }
+
+.petal-1 { transform: translate(-50%, -100%) rotate(0deg) translateY(-18%); }
+.petal-2 { transform: translate(-50%, -100%) rotate(72deg) translateY(-18%); }
+.petal-3 { transform: translate(-50%, -100%) rotate(144deg) translateY(-18%); }
+.petal-4 { transform: translate(-50%, -100%) rotate(216deg) translateY(-18%); }
+.petal-5 { transform: translate(-50%, -100%) rotate(288deg) translateY(-18%); }
 
 /* Center dot on top of the ✿ */
 .bloom-center {
